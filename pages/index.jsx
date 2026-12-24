@@ -257,7 +257,7 @@ function buildRadarSVG(d) {
 function makeHTML(d) {
   const tone = g => ["A+","A","A-"].includes(g) ? "a" : ["B+","B","B-"].includes(g) ? "b" : ["C+","C","C-"].includes(g) ? "c" : "d";
   const etone = g => g === "A" ? "a" : g === "B" ? "b" : g === "C" ? "c" : "d";
-  const TC = { a: "#1F8A4C", b: "#3558C4", c: "#C2570C", d: "#C8372D" };
+  const TC = { a: "#0FA958", b: "#3D7BFF", c: "#F26A00", d: "#E5352B" };
   const IC = {
     book: '<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v13.500H6.500A1.5 1.5 0 0 0 5 19z"/><path d="M5 19a1.5 1.5 0 0 0 1.5 1.500H19M9 8.500h6"/>',
     search: '<circle cx="11" cy="11" r="5.5"/><path d="M15.2 15.200L19.5 19.5"/>',
@@ -270,7 +270,7 @@ function makeHTML(d) {
   const sec = (cls, icon, title, body) => `<section class="sec ${cls}"><div class="sh">${ic(icon)}<div class="st">${title}</div></div>${body}</section>`;
 
   const cr = d.cats.map(c => { const g = c.grade || "A"; return `<div class="r"><span class="cat">${c.cat}</span><div class="ct">${c.cont}</div><span class="gb ${tone(g)}">${g}</span></div>`; }).join("");
-  const AC = ["#0A8792", "#D8702A", "#6A55C9", "#3558C4"];
+  const AC = ["#3D7BFF", "#9B5CFF", "#14B8A6", "#F0559A"];
   const ar = d.anal.map((it, i) => `<div class="r an"><div><div class="al" style="color:${AC[i % AC.length]}">${it.label}</div><div class="ct">${it.detail}</div></div><span class="gb ${tone(it.grade)}">${it.grade}</span></div>`).join("");
 
   // 시험 결과 (월간 성취도 모의고사 / 승반고사)
@@ -288,8 +288,8 @@ function makeHTML(d) {
         const yAt = g => padT + plotH - ((eg2n(g) - 1) / 4) * plotH;
         const linePts = trend.map((t, i) => `${xAt(i)},${yAt(t.grade)}`).join(" ");
         const grid = ["A", "B", "C", "D", "E"].map(g => `<line x1="${padL}" y1="${yAt(g)}" x2="${W - padR}" y2="${yAt(g)}" stroke="#E9ECF1" stroke-width="1"/><text x="${padL - 8}" y="${yAt(g) + 3.5}" text-anchor="end" font-size="11.5" fill="#808896">${g}</text>`).join("");
-        const dots = trend.map((t, i) => { const last = i === nn - 1; return `<circle cx="${xAt(i)}" cy="${yAt(t.grade)}" r="${last ? 5.5 : 4.5}" fill="${last ? "#0A8792" : "#fff"}" stroke="${last ? "#fff" : "#0A8792"}" stroke-width="2"/><text x="${xAt(i)}" y="${yAt(t.grade) - 9}" text-anchor="middle" font-size="12" font-weight="700" fill="${last ? "#1A2030" : "#808896"}">${t.grade}</text><text x="${xAt(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#808896">${t.month.replace(/^\d+년\s*/, "")}</text>`; }).join("");
-        trendSVG = `<div class="tr"><div class="trc">월간 모의고사 성적 추이 (최근 ${trend.length}회)</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;">${grid}<polyline points="${linePts}" fill="none" stroke="#0A8792" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg></div>`;
+        const dots = trend.map((t, i) => { const last = i === nn - 1; return `<circle cx="${xAt(i)}" cy="${yAt(t.grade)}" r="${last ? 5.5 : 4.5}" fill="${last ? "#3D7BFF" : "#fff"}" stroke="${last ? "#fff" : "#3D7BFF"}" stroke-width="2"/><text x="${xAt(i)}" y="${yAt(t.grade) - 9}" text-anchor="middle" font-size="12" font-weight="700" fill="${last ? "#1A2030" : "#808896"}">${t.grade}</text><text x="${xAt(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#808896">${t.month.replace(/^\d+년\s*/, "")}</text>`; }).join("");
+        trendSVG = `<div class="tr"><div class="trc">월간 모의고사 성적 추이 (최근 ${trend.length}회)</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;">${grid}<polyline points="${linePts}" fill="none" stroke="#3D7BFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg></div>`;
       }
       rows += `<div class="ex"><div class="exh"><b>월간 성취도 모의고사</b><span class="gp ${etone(d.exam1Grade)}">${d.exam1Grade}등급</span></div>${d.exam1Comment ? `<p class="exc">${d.exam1Comment}</p>` : ""}${trendSVG}</div>`;
     }
@@ -300,7 +300,7 @@ function makeHTML(d) {
   // 학습 성취도
   const { avg: overallAvg, grade: overallGrade } = calcOverall(d);
   const poly = scale => { const pts = []; for (let i = 0; i < 5; i++) { const a = (i * 2 * Math.PI / 5) - Math.PI / 2; pts.push((100 + scale * Math.cos(a)).toFixed(1) + "," + (100 + scale * Math.sin(a)).toFixed(1)); } return pts.join(" "); };
-  const radarSVG = `<svg viewBox="0 0 200 200" style="display:block;width:100%;max-width:170px;margin:0 auto;">${[60, 45, 30, 15].map(s => `<polygon points="${poly(s)}" fill="${s === 60 ? "#FAFBFC" : "none"}" stroke="#E1E5EB" stroke-width="1"/>`).join("")}<polygon points="${poly(60 * overallAvg)}" fill="rgba(106,85,201,.16)" stroke="#6A55C9" stroke-width="2" stroke-linejoin="round"/>${[["종합",100,24],["참여",176,84],["성취",148,170],["과제",52,170],["태도",24,84]].map(([l, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4B5463">${l}</text>`).join("")}<text x="100" y="107" text-anchor="middle" font-size="19" font-weight="700" fill="#1A2030">${overallGrade}</text></svg>`;
+  const radarSVG = `<svg viewBox="0 0 200 200" style="display:block;width:100%;max-width:170px;margin:0 auto;">${[60, 45, 30, 15].map(s => `<polygon points="${poly(s)}" fill="${s === 60 ? "#FAFBFC" : "none"}" stroke="#E1E5EB" stroke-width="1"/>`).join("")}<polygon points="${poly(60 * overallAvg)}" fill="rgba(155,92,255,.16)" stroke="#9B5CFF" stroke-width="2" stroke-linejoin="round"/>${[["종합",100,24],["참여",176,84],["성취",148,170],["과제",52,170],["태도",24,84]].map(([l, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4B5463">${l}</text>`).join("")}<text x="100" y="107" text-anchor="middle" font-size="19" font-weight="700" fill="#1A2030">${overallGrade}</text></svg>`;
   const summary = overallAvg >= .85 ? "우수한" : overallAvg >= .7 ? "양호한" : overallAvg >= .55 ? "안정적인" : "성장 중인";
   const summaryMsg = overallAvg >= .85
     ? `종합 평가 <b>${overallGrade}</b>, <b>${summary}</b> 학습 성취를 보이고 있어 매우 인상적입니다.`
@@ -329,7 +329,7 @@ b{font-weight:700}
 .who b{display:block;font-size:16px;margin-top:4px;letter-spacing:-.02em;line-height:1.3}
 .who .nm b{font-size:25px;letter-spacing:-.035em;line-height:1.15}
 .body{padding:20px 22px 24px;display:grid;gap:16px}
-.c-teal{--c:#0A8792;--cs:#E4F3F4}.c-in{--c:#3558C4;--cs:#E8EDFB}.c-or{--c:#D8702A;--cs:#FCEEE3}.c-vi{--c:#6A55C9;--cs:#EEEBFA}.c-ink{--c:#1A2030;--cs:#EEF0F4}
+.c-teal{--c:#3D7BFF;--cs:#E8F0FF}.c-in{--c:#14B8A6;--cs:#DDF7F3}.c-or{--c:#F0559A;--cs:#FFE9F2}.c-vi{--c:#9B5CFF;--cs:#F1E9FF}.c-ink{--c:#1A2030;--cs:#EEF0F4}
 .sec{border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px rgba(17,27,48,.07),0 8px 18px -10px rgba(17,27,48,.18)}
 .sec.nb{break-inside:avoid;page-break-inside:avoid}
 .sh{display:flex;align-items:center;gap:11px;padding:13px 18px;border-bottom:1px solid #EEF0F4;background:linear-gradient(180deg,#fff,#FBFCFD)}
@@ -343,7 +343,7 @@ b{font-weight:700}
 .al{display:flex;align-items:center;gap:7px;font-size:12.500px;font-weight:700;margin-bottom:3px}
 .al:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto}
 .gb{justify-self:end;display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:34px;padding:0 8px;border-radius:10px;font-size:15px;font-weight:700;letter-spacing:-.02em}
-.gb.a,.gp.a{background:#E9F6EE;color:#1F8A4C}.gb.b,.gp.b{background:#E8EDFB;color:#3558C4}.gb.c,.gp.c{background:#FDF1E7;color:#C2570C}.gb.d,.gp.d{background:#FDF0EE;color:#C8372D}
+.gb.a,.gp.a{background:#E3F8EC;color:#0FA958}.gb.b,.gp.b{background:#E8F0FF;color:#3D7BFF}.gb.c,.gp.c{background:#FFEEDD;color:#F26A00}.gb.d,.gp.d{background:#FDF0EE;color:#E5352B}
 .ex{padding:16px 18px;border-bottom:1px solid #F0F2F5}.ex:last-child{border-bottom:none}
 .exh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.exh b{font-size:14.500px}
 .gp{font-size:13.500px;font-weight:700;padding:3px 13px;border-radius:999px}
