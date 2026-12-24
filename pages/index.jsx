@@ -252,80 +252,137 @@ function buildRadarSVG(d) {
   return `<svg viewBox="0 0 200 200" width="110" style="display:block;">${rings}${fill}${labels}<text x="100" y="108" text-anchor="middle" font-size="14" font-weight="900" fill="#c4a84f">${overall}</text></svg>`;
 }
 
+// 월말 리포트 HTML (2026-12-24 새 모양) — 항목과 순서는 예전 그대로, 겉모양만 바꿈.
+// 순서: 머리 → 이름·반·담임·월 → 학습진도평가 → 학습 분석 리포트 → 시험 결과 → 학습 성취도 → 선생님 코멘트 → 첨부 결과물 분석 → 상담 안내 → 꼬리
 function makeHTML(d) {
-  const SH = (t, e = "", c) => `<div style="background:${c ? `linear-gradient(135deg, ${c}, ${c}dd)` : `linear-gradient(135deg,${N},#1a3060)`};padding:7px 14px;border-radius:6px 6px 0 0;"><span style="color:${c ? "#fff" : G};font-size:10px;font-weight:700;letter-spacing:1px;">${e} ${t}</span></div>`;
-  const gst2 = g => {
-    const bg = ["A+","A","A-"].includes(g) ? "#e8f5e9" : ["B+","B","B-"].includes(g) ? "#e3f2fd" : ["C+","C","C-"].includes(g) ? "#fff8e1" : "#fce4ec";
-    const co = ["A+","A","A-"].includes(g) ? "#2e7d32" : ["B+","B","B-"].includes(g) ? "#1565c0" : ["C+","C","C-"].includes(g) ? "#f57f17" : "#c62828";
-    return `background:${bg};color:${co};font-weight:900;`;
+  const tone = g => ["A+","A","A-"].includes(g) ? "a" : ["B+","B","B-"].includes(g) ? "b" : ["C+","C","C-"].includes(g) ? "c" : "d";
+  const etone = g => g === "A" ? "a" : g === "B" ? "b" : g === "C" ? "c" : "d";
+  const TC = { a: "#1F8A4C", b: "#3558C4", c: "#C2570C", d: "#C8372D" };
+  const IC = {
+    book: '<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v13.500H6.500A1.5 1.5 0 0 0 5 19z"/><path d="M5 19a1.5 1.5 0 0 0 1.5 1.500H19M9 8.500h6"/>',
+    search: '<circle cx="11" cy="11" r="5.5"/><path d="M15.2 15.200L19.5 19.5"/>',
+    exam: '<path d="M7 3.500h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.500V8h4M9.8 13.200l1.7 1.7 3-3.4"/>',
+    chart: '<path d="M4 19V5M4 19h16M8 15l3.5-4 3 2.500L19 8"/>',
+    pen: '<path d="M4.5 19.500l1-4L16 5a1.8 1.8 0 0 1 2.6 0l.4.4a1.8 1.8 0 0 1 0 2.600L8.5 18.500z"/><path d="M14.5 6.500l3 3"/>',
+    photo: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10.2" r="1.6"/><path d="M4.5 17l4.8-4.3 3.4 3 2.6-2.2 4.2 3.5"/>',
   };
-  const ph = d.photos.length > 0
-    ? `<table style="width:100%;border-collapse:collapse;"><tr>${d.photos.slice(0, 3).map(p => `<td style="padding:4px;width:33%;"><img src="${p.url}" style="width:100%;height:200px;object-fit:cover;border-radius:6px;border:1px solid #e0ddd5;display:block;"></td>`).join("")}</tr></table>`
-    : "";
-  const ps = d.photos.length > 0
-    ? `<div class="photo-section" style="margin-top:16px;page-break-inside:avoid;break-inside:avoid;">${SH("첨부 결과물 분석","📸",MUSTARD)}<div style="border:1px solid #ddd;border-top:none;padding:14px;border-radius:0 0 6px 6px;">${ph}${d.pa ? `<div style="font-size:12px;color:#333;line-height:1.8;background:#fafaf8;padding:12px;border-radius:6px;border-left:3px solid ${G};margin-top:10px;">${d.pa}</div>` : ""}</div></div>`
-    : "";
-  const cr = d.cats.map((c, i) => `<tr style="background:${i % 2 === 0 ? "#fff" : "#fafbff"};"><td style="padding:8px 12px;font-size:10px;font-weight:700;color:${N};border-right:2px solid ${TEAL};width:115px;vertical-align:middle;">[${c.cat}]</td><td style="padding:8px 12px;font-size:11px;color:#333;line-height:1.6;">${c.cont}</td><td style="${gst2(c.grade || "A")}text-align:center;font-size:13px;width:48px;vertical-align:middle;">${c.grade || "A"}</td></tr>`).join("");
-  const ar = d.anal.map((it, i) => `<tr style="background:${i % 2 === 0 ? "#fff" : "#fafbff"};"><td style="padding:9px 12px;border-left:3px solid ${analColor(i)};"><div style="font-size:9.5px;color:${analColor(i)};font-weight:800;margin-bottom:3px;letter-spacing:0.3px;">${it.label}</div><div style="font-size:11px;color:#333;line-height:1.6;">${it.detail}</div></td><td style="background:${N};text-align:center;vertical-align:middle;width:44px;"><span style="color:#fff;font-weight:900;font-size:13px;">${it.grade}</span></td></tr>`).join("");
-  const cu = "";
-  const ac = ["A+","A","A-"].includes(d.att) ? "#2e7d32" : ["B+","B","B-"].includes(d.att) ? "#1565c0" : "#f57f17";
-  const hc = ["A+","A","A-"].includes(d.hw) ? "#2e7d32" : ["B+","B","B-"].includes(d.hw) ? "#1565c0" : "#f57f17";
-  const radarSVG = buildRadarSVG(d);
-  const { avg: overallAvg, grade: overallGrade } = calcOverall(d);
-  const summary = overallAvg >= .85 ? "우수한" : overallAvg >= .7 ? "양호한" : overallAvg >= .55 ? "안정적인" : "성장 중인";
-  const summaryMsg = overallAvg >= .85
-    ? `종합 평가 <b style="color:${N};">${overallGrade}</b>, <b style="color:${N};">${summary}</b> 학습 성취를 보이고 있어 매우 인상적입니다.`
-    : overallAvg >= .7
-    ? `종합 평가 <b style="color:${N};">${overallGrade}</b>, <b style="color:${N};">${summary}</b> 수준으로 꾸준한 학습 습관이 잘 형성되어 있습니다.`
-    : `종합 평가 <b style="color:${N};">${overallGrade}</b>, <b style="color:${N};">${summary}</b> 단계로 앞으로의 발전이 더욱 기대됩니다.`;
+  const ic = k => `<span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span>`;
+  const sec = (cls, icon, title, body) => `<section class="sec ${cls}"><div class="sh">${ic(icon)}<div class="st">${title}</div></div>${body}</section>`;
 
-  const achievementBlock = `<div style="background:#eef1f8;border:1px solid #c8d4ea;border-radius:7px;padding:10px 14px;margin-bottom:10px;">
-<div style="font-size:9px;color:${N};font-weight:700;margin-bottom:8px;">📊 학습 성취도</div>
-<table style="width:100%;border-collapse:collapse;"><tr>
-<td style="width:140px;vertical-align:middle;padding-right:12px;">${radarSVG}</td>
-<td style="vertical-align:top;">
-<table style="width:100%;border-collapse:separate;border-spacing:6px 0;margin-bottom:8px;"><tr>
-<td style="background:#fff;border:1px solid #d8e0ee;border-radius:6px;padding:8px 10px;text-align:center;width:50%;"><div style="font-size:9px;color:#666;margin-bottom:3px;">학습태도</div><div style="font-size:26px;font-weight:900;color:${ac};line-height:1;">${d.att}</div></td>
-<td style="background:#fff;border:1px solid #d8e0ee;border-radius:6px;padding:8px 10px;text-align:center;width:50%;"><div style="font-size:9px;color:#666;margin-bottom:3px;">과제수행</div><div style="font-size:26px;font-weight:900;color:${hc};line-height:1;">${d.hw}</div></td>
-</tr></table>
-<div style="background:#fff;border:1px solid ${G};border-left:3px solid ${G};border-radius:4px;padding:7px 10px;font-size:10.5px;color:#444;line-height:1.55;"><span style="color:${G};font-weight:700;margin-right:4px;">💬</span>${summaryMsg}</div>
-</td></tr></table>
-</div>`;
+  const cr = d.cats.map(c => { const g = c.grade || "A"; return `<div class="r"><span class="cat">${c.cat}</span><div class="ct">${c.cont}</div><span class="gb ${tone(g)}">${g}</span></div>`; }).join("");
+  const AC = ["#0A8792", "#D8702A", "#6A55C9", "#3558C4"];
+  const ar = d.anal.map((it, i) => `<div class="r an"><div><div class="al" style="color:${AC[i % AC.length]}">${it.label}</div><div class="ct">${it.detail}</div></div><span class="gb ${tone(it.grade)}">${it.grade}</span></div>`).join("");
 
-  // 시험 결과 블록 (월간 모의고사 / 승반고사)
-  const examGcol = g => g === "A" ? "#2e7d32" : g === "B" ? "#1565c0" : g === "C" ? "#f57f17" : "#c62828";
-  const examGbg = g => g === "A" ? "#e8f5e9" : g === "B" ? "#e3f2fd" : g === "C" ? "#fff8e1" : "#fce4ec";
+  // 시험 결과 (월간 성취도 모의고사 / 승반고사)
   let examBlock = "";
   if (d.exam1On || d.exam2On) {
     let rows = "";
     if (d.exam1On) {
-      // 추이 그래프 SVG (2회 이상)
       let trendSVG = "";
       if (d.examTrend && d.examTrend.length >= 2) {
         const trend = d.examTrend.slice(-8);
-        const W = 460, H = 130, padL = 30, padR = 14, padT = 14, padB = 26;
-        const plotW = W - padL - padR, plotH = H - padT - padB;
-        const nn = trend.length;
+        const W = 380, H = 150, padL = 30, padR = 18, padT = 22, padB = 28;
+        const plotW = W - padL - padR, plotH = H - padT - padB, nn = trend.length;
         const xAt = i => padL + (nn === 1 ? plotW / 2 : (plotW * i / (nn - 1)));
         const eg2n = g => ({ "A": 5, "B": 4, "C": 3, "D": 2, "E": 1 }[g] || 3);
         const yAt = g => padT + plotH - ((eg2n(g) - 1) / 4) * plotH;
-        const gColor = g => g === "A" ? "#2e7d32" : g === "B" ? "#1565c0" : g === "C" ? "#f57f17" : g === "D" ? "#e65100" : "#c62828";
         const linePts = trend.map((t, i) => `${xAt(i)},${yAt(t.grade)}`).join(" ");
-        const grid = ["A", "B", "C", "D", "E"].map(g => `<line x1="${padL}" y1="${yAt(g)}" x2="${W - padR}" y2="${yAt(g)}" stroke="#e8e8e8" stroke-width="1"/><text x="${padL - 6}" y="${yAt(g) + 3}" text-anchor="end" font-size="9" fill="#999" font-family="Malgun Gothic,sans-serif">${g}</text>`).join("");
-        const dots = trend.map((t, i) => `<circle cx="${xAt(i)}" cy="${yAt(t.grade)}" r="4" fill="${gColor(t.grade)}" stroke="#fff" stroke-width="1.5"/><text x="${xAt(i)}" y="${yAt(t.grade) - 8}" text-anchor="middle" font-size="9" font-weight="700" fill="${gColor(t.grade)}" font-family="Malgun Gothic,sans-serif">${t.grade}</text><text x="${xAt(i)}" y="${H - 8}" text-anchor="middle" font-size="8" fill="#888" font-family="Malgun Gothic,sans-serif">${t.month.replace(/^\d+년\s*/, "")}</text>`).join("");
-        trendSVG = `<div style="margin-top:10px;background:#fafbff;border:1px solid #e0ddd5;border-radius:6px;padding:8px 10px;"><div style="font-size:9px;color:${G};font-weight:700;margin-bottom:4px;">📈 월간 모의고사 성적 추이 (최근 ${trend.length}회)</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;">${grid}<polyline points="${linePts}" fill="none" stroke="${G}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg></div>`;
+        const grid = ["A", "B", "C", "D", "E"].map(g => `<line x1="${padL}" y1="${yAt(g)}" x2="${W - padR}" y2="${yAt(g)}" stroke="#E9ECF1" stroke-width="1"/><text x="${padL - 8}" y="${yAt(g) + 3.5}" text-anchor="end" font-size="11.5" fill="#808896">${g}</text>`).join("");
+        const dots = trend.map((t, i) => { const last = i === nn - 1; return `<circle cx="${xAt(i)}" cy="${yAt(t.grade)}" r="${last ? 5.5 : 4.5}" fill="${last ? "#0A8792" : "#fff"}" stroke="${last ? "#fff" : "#0A8792"}" stroke-width="2"/><text x="${xAt(i)}" y="${yAt(t.grade) - 9}" text-anchor="middle" font-size="12" font-weight="700" fill="${last ? "#1A2030" : "#808896"}">${t.grade}</text><text x="${xAt(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#808896">${t.month.replace(/^\d+년\s*/, "")}</text>`; }).join("");
+        trendSVG = `<div class="tr"><div class="trc">월간 모의고사 성적 추이 (최근 ${trend.length}회)</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;">${grid}<polyline points="${linePts}" fill="none" stroke="#0A8792" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg></div>`;
       }
-      rows += `<div style="padding:12px 14px;${d.exam2On ? "border-bottom:1px solid #eee;" : ""}background:linear-gradient(135deg,#fffdf2,#fff8e3);border-left:4px solid ${G};"><div style="margin-bottom:5px;"><span style="font-size:12.5px;font-weight:900;color:${N};margin-right:8px;">📊 월간 성취도 모의고사</span><span style="background:${examGbg(d.exam1Grade)};color:${examGcol(d.exam1Grade)};font-weight:900;font-size:14px;padding:3px 14px;border-radius:5px;border:1.5px solid ${examGcol(d.exam1Grade)};">${d.exam1Grade}등급</span></div>${d.exam1Comment ? `<div style="font-size:11px;color:#1a1a1a;line-height:1.6;font-weight:600;">${d.exam1Comment}</div>` : ""}${trendSVG}</div>`;
+      rows += `<div class="ex"><div class="exh"><b>월간 성취도 모의고사</b><span class="gp ${etone(d.exam1Grade)}">${d.exam1Grade}등급</span></div>${d.exam1Comment ? `<p class="exc">${d.exam1Comment}</p>` : ""}${trendSVG}</div>`;
     }
-    if (d.exam2On) {
-      rows += `<div style="padding:12px 14px;background:linear-gradient(135deg,#fffdf2,#fff8e3);border-left:4px solid ${G};"><div style="margin-bottom:5px;"><span style="font-size:12.5px;font-weight:900;color:${N};margin-right:8px;">🎯 승반고사</span><span style="background:${examGbg(d.exam2Grade)};color:${examGcol(d.exam2Grade)};font-weight:900;font-size:14px;padding:3px 14px;border-radius:5px;border:1.5px solid ${examGcol(d.exam2Grade)};">${d.exam2Grade}등급</span></div>${d.exam2Comment ? `<div style="font-size:11px;color:#1a1a1a;line-height:1.6;font-weight:600;">${d.exam2Comment}</div>` : ""}</div>`;
-    }
-    examBlock = `<div style="background:linear-gradient(135deg,${G},#b8983f);padding:8px 14px;border-radius:6px 6px 0 0;"><span style="color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;">📝 시험 결과</span></div><div style="border:1.5px solid ${G};border-top:none;margin-bottom:10px;border-radius:0 0 6px 6px;overflow:hidden;">${rows}</div>`;
+    if (d.exam2On) rows += `<div class="ex"><div class="exh"><b>승반고사</b><span class="gp ${etone(d.exam2Grade)}">${d.exam2Grade}등급</span></div>${d.exam2Comment ? `<p class="exc">${d.exam2Comment}</p>` : ""}</div>`;
+    examBlock = sec("c-or nb", "exam", "시험 결과", rows);
   }
 
-  // 상담 CTA (A안) — 출력물 하단, 푸터 바로 위
-  const ctaBlock = `<div style="max-width:780px;margin:12px auto 0;background:linear-gradient(135deg,#fffdf2,#fff6dd);border:1.5px solid ${G};border-radius:8px;padding:10px 16px;text-align:center;page-break-inside:avoid;break-inside:avoid;"><div style="font-size:11px;color:${N};font-weight:700;margin-bottom:3px;">💬 자녀의 학습에 대해 궁금한 점이 있으시면 언제든 상담을 신청해 주세요</div><a href="${CONSULT_URL}" style="font-size:11px;color:#a07c2a;font-weight:800;text-decoration:none;">▶ 와튼영어스쿨 상담 신청 · ${CONSULT_URL.replace(/^https?:\/\//, "")}</a></div>`;
-  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>와튼_${d.name}_${d.month}</title><style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Malgun Gothic','Apple SD Gothic Neo',Arial,sans-serif;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;color-adjust:exact;}table{border-collapse:collapse;width:100%;}.no-break{page-break-inside:avoid;break-inside:avoid;}@media print{@page{margin:8mm;size:A4;}body{padding:0;}.main-card{page-break-after:auto;}.photo-section{page-break-before:auto;}}</style></head><body><div style="max-width:780px;margin:0 auto;"><div style="background:linear-gradient(135deg,#2e1a70,#1e3460 55%,#34528a);padding:18px 28px 16px;text-align:center;"><div style="background:#f5f0e6;display:inline-block;border-radius:14px;padding:8px 13px;margin-bottom:7px;box-shadow:0 6px 18px rgba(46,26,112,0.4);border:1.5px solid ${G};"><img src="${LOGO_SRC}" style="width:150px;display:block;"></div><div style="font-size:13px;letter-spacing:5px;color:#e8d9a8;font-weight:700;">WHARTON ENGLISH SCHOOL</div><div style="font-size:10px;letter-spacing:4px;color:${G};margin-top:3px;">MONTHLY PROGRESS REPORT</div></div><table class="main-card"><tr><td style="background:linear-gradient(180deg,${N},#1a3060);width:32px;text-align:center;vertical-align:middle;"><div style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;letter-spacing:4px;color:${G};font-weight:700;padding:14px 0;">REPORT CARD</div></td><td style="padding:12px 18px;vertical-align:top;"><table style="border:2px solid ${N};border-radius:6px;overflow:hidden;margin-bottom:10px;"><tr style="background:linear-gradient(135deg,${N},#1a3060);">${[["Name",d.name],["Class",d.cls],["Teacher",d.tchr],["Month",d.month]].map(([k,v]) => `<td style="padding:7px 12px;border-right:1px solid #2a4070;"><div style="font-size:8px;color:${G};letter-spacing:1px;">${k}</div><div style="font-size:12px;font-weight:700;color:#fff;">${v}</div></td>`).join("")}</tr></table>${cu}${SH("학습진도평가","📚",TEAL)}<table style="border:1px solid #ddd;border-top:none;margin-bottom:10px;border-radius:0 0 6px 6px;overflow:hidden;">${cr}</table>${SH("학습 분석 리포트","🔍",MUSTARD)}<table style="border:1px solid #ddd;border-top:none;margin-bottom:10px;border-radius:0 0 6px 6px;overflow:hidden;">${ar}</table>${examBlock}${achievementBlock}<div class="no-break"><div style="background:linear-gradient(135deg,${WINE},${WINE}dd);padding:8px 14px;border-radius:6px 6px 0 0;"><span style="font-size:9px;letter-spacing:3px;color:#fff;font-weight:700;">✍️ TEACHER'S COMMENTS AND FEEDBACK</span></div><div style="border:1px solid #ddd;border-top:none;padding:14px 16px;border-radius:0 0 6px 6px;background:#fffef8;"><div style="font-size:11.5px;line-height:2.0;color:#222;white-space:pre-line;">${d.cmt}</div></div></div></td></tr></table>${ps}${ctaBlock}<div style="max-width:780px;margin:14px auto 0;padding:8px 18px 0;border-top:1px solid #eee;display:flex;justify-content:space-between;align-items:center;"><img src="${LOGO_SRC}" style="width:72px;display:block;"><span style="font-size:8px;color:#ccc;">WHARTON ENGLISH SCHOOL — MONTHLY PROGRESS REPORT</span></div></div><script>window.addEventListener("load",function(){setTimeout(function(){window.print();},700);});<\/script></body></html>`;
+  // 학습 성취도
+  const { avg: overallAvg, grade: overallGrade } = calcOverall(d);
+  const poly = scale => { const pts = []; for (let i = 0; i < 5; i++) { const a = (i * 2 * Math.PI / 5) - Math.PI / 2; pts.push((100 + scale * Math.cos(a)).toFixed(1) + "," + (100 + scale * Math.sin(a)).toFixed(1)); } return pts.join(" "); };
+  const radarSVG = `<svg viewBox="0 0 200 200" style="display:block;width:100%;max-width:170px;margin:0 auto;">${[60, 45, 30, 15].map(s => `<polygon points="${poly(s)}" fill="${s === 60 ? "#FAFBFC" : "none"}" stroke="#E1E5EB" stroke-width="1"/>`).join("")}<polygon points="${poly(60 * overallAvg)}" fill="rgba(106,85,201,.16)" stroke="#6A55C9" stroke-width="2" stroke-linejoin="round"/>${[["종합",100,24],["참여",176,84],["성취",148,170],["과제",52,170],["태도",24,84]].map(([l, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4B5463">${l}</text>`).join("")}<text x="100" y="107" text-anchor="middle" font-size="19" font-weight="700" fill="#1A2030">${overallGrade}</text></svg>`;
+  const summary = overallAvg >= .85 ? "우수한" : overallAvg >= .7 ? "양호한" : overallAvg >= .55 ? "안정적인" : "성장 중인";
+  const summaryMsg = overallAvg >= .85
+    ? `종합 평가 <b>${overallGrade}</b>, <b>${summary}</b> 학습 성취를 보이고 있어 매우 인상적입니다.`
+    : overallAvg >= .7
+    ? `종합 평가 <b>${overallGrade}</b>, <b>${summary}</b> 수준으로 꾸준한 학습 습관이 잘 형성되어 있습니다.`
+    : `종합 평가 <b>${overallGrade}</b>, <b>${summary}</b> 단계로 앞으로의 발전이 더욱 기대됩니다.`;
+  const achievementBlock = sec("c-vi nb", "chart", "학습 성취도", `<div class="ach"><div>${radarSVG}</div><div><div class="two"><div class="stt"><small>학습태도</small><b style="color:${TC[tone(d.att)]}">${d.att}</b></div><div class="stt"><small>과제수행</small><b style="color:${TC[tone(d.hw)]}">${d.hw}</b></div></div><p class="sum">${summaryMsg}</p></div></div>`);
+
+  const ps = d.photos.length > 0
+    ? sec("c-vi nb photo-section", "photo", "첨부 결과물 분석", `<div class="phs">${d.photos.slice(0, 3).map(p => `<img src="${p.url}" alt="">`).join("")}</div>${d.pa ? `<div class="pa">${d.pa}</div>` : ""}`)
+    : "";
+
+  const css = `*{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#F3F4F7;color:#1A2030;font-size:14px;line-height:1.6;letter-spacing:-.011em;font-weight:500;-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact;color-adjust:exact}
+b{font-weight:700}
+.wr{max-width:780px;margin:0 auto;padding:20px 16px 28px}
+.sheet{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px rgba(17,27,48,.05),0 4px 10px rgba(17,27,48,.06),0 28px 56px -20px rgba(17,27,48,.25)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 28px;color:#fff;background:radial-gradient(80% 160% at 100% 0%,#24375F 0%,rgba(36,55,95,0) 60%),#111B30}
+.hd .lg{background:#F5F0E6;border-radius:12px;padding:7px 11px;box-shadow:0 0 0 1px rgba(255,255,255,.5),0 8px 18px rgba(0,0,0,.35)}.hd img{height:52px;display:block}
+.hd .t1{font-size:12.500px;letter-spacing:.28em;font-weight:700;text-align:right}
+.hd .t2{font-size:10.500px;letter-spacing:.24em;color:rgba(255,255,255,.62);margin-top:5px;text-align:right}
+.who{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;border-bottom:1px solid #EEF0F4;background:linear-gradient(180deg,#fff,#FBFCFD)}
+.who div{padding:18px 20px;border-right:1px solid #EEF0F4;min-width:0}
+.who div:last-child{border-right:none}
+.who small{display:block;font-size:10.500px;letter-spacing:.14em;font-weight:700;color:#808896;text-transform:uppercase}
+.who b{display:block;font-size:16px;margin-top:4px;letter-spacing:-.02em;line-height:1.3}
+.who .nm b{font-size:25px;letter-spacing:-.035em;line-height:1.15}
+.body{padding:20px 22px 24px;display:grid;gap:16px}
+.c-teal{--c:#0A8792;--cs:#E4F3F4}.c-in{--c:#3558C4;--cs:#E8EDFB}.c-or{--c:#D8702A;--cs:#FCEEE3}.c-vi{--c:#6A55C9;--cs:#EEEBFA}.c-ink{--c:#1A2030;--cs:#EEF0F4}
+.sec{border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px rgba(17,27,48,.07),0 8px 18px -10px rgba(17,27,48,.18)}
+.sec.nb{break-inside:avoid;page-break-inside:avoid}
+.sh{display:flex;align-items:center;gap:11px;padding:13px 18px;border-bottom:1px solid #EEF0F4;background:linear-gradient(180deg,#fff,#FBFCFD)}
+.ic{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;color:var(--c);background:linear-gradient(160deg,#fff 0%,var(--cs) 100%);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(17,27,48,.07),0 3px 7px -2px rgba(17,27,48,.16)}
+.st{font-size:15.500px;font-weight:700;letter-spacing:-.02em}
+.r{display:grid;grid-template-columns:132px 1fr 50px;gap:14px;align-items:center;padding:12px 18px;border-bottom:1px solid #F0F2F5;break-inside:avoid;page-break-inside:avoid}
+.r:last-child{border-bottom:none}
+.r.an{grid-template-columns:1fr 50px}
+.cat{font-size:12px;font-weight:700;color:var(--c);background:var(--cs);border-radius:8px;padding:6px 8px;text-align:center;line-height:1.35}
+.ct{font-size:13.500px;color:#333B4A;line-height:1.65}
+.al{display:flex;align-items:center;gap:7px;font-size:12.500px;font-weight:700;margin-bottom:3px}
+.al:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.gb{justify-self:end;display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:34px;padding:0 8px;border-radius:10px;font-size:15px;font-weight:700;letter-spacing:-.02em}
+.gb.a,.gp.a{background:#E9F6EE;color:#1F8A4C}.gb.b,.gp.b{background:#E8EDFB;color:#3558C4}.gb.c,.gp.c{background:#FDF1E7;color:#C2570C}.gb.d,.gp.d{background:#FDF0EE;color:#C8372D}
+.ex{padding:16px 18px;border-bottom:1px solid #F0F2F5}.ex:last-child{border-bottom:none}
+.exh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.exh b{font-size:14.500px}
+.gp{font-size:13.500px;font-weight:700;padding:3px 13px;border-radius:999px}
+.exc{font-size:13.500px;color:#333B4A;margin-top:8px;line-height:1.7}
+.tr{margin-top:12px;background:#FAFBFC;border-radius:12px;padding:12px 12px 6px;box-shadow:inset 0 0 0 1px #EEF0F4}
+.trc{font-size:11.500px;font-weight:700;color:#808896;margin-bottom:4px}.tr svg{max-width:540px;margin:0 auto}
+.ach{display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:center;padding:18px 20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stt{border-radius:14px;padding:12px 14px;text-align:center;background:#FAFBFC;box-shadow:inset 0 0 0 1px #EEF0F4}
+.stt small{display:block;font-size:12px;color:#808896;font-weight:600}
+.stt b{display:block;font-size:32px;letter-spacing:-.03em;line-height:1.2}
+.sum{margin-top:10px;font-size:13.500px;line-height:1.7;color:#333B4A;background:var(--cs);border-radius:12px;padding:11px 14px}
+.cm{padding:18px 20px 20px;font-size:14.500px;line-height:1.95;white-space:pre-line}
+.phs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 18px}
+.phs img{width:100%;height:200px;object-fit:cover;border-radius:12px;display:block;box-shadow:0 0 0 1px rgba(17,27,48,.06),0 8px 16px -8px rgba(17,27,48,.3)}
+.pa{margin:0 18px 18px;font-size:13.500px;line-height:1.75;color:#333B4A;background:#FAFBFC;border-radius:12px;padding:13px 15px;box-shadow:inset 0 0 0 1px #EEF0F4}
+.cta{margin-top:16px;border-radius:16px;padding:18px 20px;text-align:center;background:#fff;box-shadow:0 0 0 1px rgba(17,27,48,.07),0 8px 18px -10px rgba(17,27,48,.18);break-inside:avoid;page-break-inside:avoid}
+.cta p{font-size:13.500px;font-weight:600}
+.cta a{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:#fff;text-decoration:none;border-radius:11px;padding:9px 18px;background:linear-gradient(180deg,#3A4358 0%,#1A2030 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 14px -6px rgba(17,27,48,.5)}
+.cta span{display:block;margin-top:7px;font-size:12px;color:#808896}
+.ft{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding:0 6px}
+.ft img{width:70px;display:block;border-radius:5px}
+.ft span{font-size:9.500px;letter-spacing:.14em;color:#A3AAB6}
+@media (max-width:560px){
+ .wr{padding:10px 8px 20px}.sheet{border-radius:18px}
+ .hd{padding:16px 18px}.hd img{height:40px}.hd .lg{padding:6px 9px;border-radius:10px}.hd .t1{font-size:10px;letter-spacing:.2em}.hd .t2{font-size:9px;letter-spacing:.16em}
+ .who{grid-template-columns:1fr 1fr 1fr}.who .nm{grid-column:1 / -1;border-right:none;border-bottom:1px solid #EEF0F4}.who div{padding:13px 8px 13px 14px}.who div:not(.nm) b{white-space:nowrap;font-size:13.5px}.who b{font-size:14.500px}.who .nm b{font-size:24px}
+ .body{padding:14px 12px 18px;gap:12px}
+ .sh{padding:12px 14px}
+ .r{grid-template-columns:1fr auto;gap:8px 10px;padding:13px 14px}.r .cat{justify-self:start;padding:4px 10px}.r .ct{grid-column:1 / -1;grid-row:2;font-size:14px}.r .gb{grid-column:2;grid-row:1}
+ .r.an{grid-template-columns:1fr auto}.r.an .ct{grid-column:auto;grid-row:auto}
+ .ex{padding:14px}.ach{grid-template-columns:1fr;padding:16px 14px;gap:14px}
+ .cm{padding:16px;font-size:15px}
+ .phs{gap:6px;padding:14px}.phs img{height:118px;border-radius:10px}.pa{margin:0 14px 14px}
+ .ft span{display:none}
+}
+@media print{@page{margin:9mm;size:A4}body{background:#fff}.wr{padding:0;max-width:none}.sheet{border-radius:0;box-shadow:none}.body{padding:14px 0 0}.sec,.cta{box-shadow:none;border:1px solid #E1E5EB}.hd .lg,.phs img{box-shadow:none}.photo-section{page-break-before:auto}}`;
+
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>와튼_${d.name}_${d.month}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>${css}</style></head><body data-wr="2"><div class="wr"><div class="sheet"><header class="hd"><div class="lg"><img src="${LOGO_SRC}" alt="WHARTON ENGLISH SCHOOL"></div><div><div class="t1">WHARTON ENGLISH SCHOOL</div><div class="t2">MONTHLY PROGRESS REPORT</div></div></header><div class="who">${[["Name", d.name, "nm"], ["Class", d.cls, ""], ["Teacher", d.tchr, ""], ["Month", d.month, ""]].map(([k, v, c]) => `<div class="${c}"><small>${k}</small><b>${v}</b></div>`).join("")}</div><div class="body">${sec("c-teal", "book", "학습진도평가", cr)}${sec("c-in", "search", "학습 분석 리포트", ar)}${examBlock}${achievementBlock}${sec("c-ink nb", "pen", "TEACHER'S COMMENTS AND FEEDBACK", `<div class="cm">${d.cmt}</div>`)}${ps}</div></div><div class="cta"><p>자녀의 학습에 대해 궁금한 점이 있으시면 언제든 상담을 신청해 주세요</p><a href="${CONSULT_URL}">와튼영어스쿨 상담 신청</a><span>${CONSULT_URL.replace(/^https?:\/\//, "")}</span></div><div class="ft"><img src="${LOGO_SRC}" alt=""><span>WHARTON ENGLISH SCHOOL — MONTHLY PROGRESS REPORT</span></div></div><script>if(window.self===window.top)window.addEventListener("load",function(){setTimeout(function(){window.print();},900);});<\/script></body></html>`;
 }
 
 const inp = { width: "100%", padding: "9px 12px", border: "1.5px solid #ddd", borderRadius: 7, fontSize: 13, outline: "none", fontFamily: "inherit", background: "#fff" };
