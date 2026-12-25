@@ -10,8 +10,9 @@ export default function Document() {
         <meta property="og:url" content="https://wharton-report.vercel.app"/>
         <meta property="og:type" content="website"/>
         <meta name="twitter:card" content="summary_large_image"/>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"/>
       </Head>
-      <body>
+      <body style={{ margin: 0 }}>
         <Main />
         <NextScript />
       </body>

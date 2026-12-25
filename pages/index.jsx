@@ -23,6 +23,11 @@ const today = new Date();
 // 상담 신청 랜딩 주소 (A안 CTA) — 신입상담 전용 랜딩페이지가 생기면 여기만 교체
 const CONSULT_URL = "https://whartonenglish.co.kr";
 
+// ── 시간표의 반 (2027년 1월 시간표) — tt_presets.py가 넣음. 반 이름·요일·시작 시간·담임·과목만.
+const TT_LABEL = "2027년 1월 시간표";
+const TT_SEC_COLOR = { "초등": ["#2F6BEA", "#E8F0FF"], "중등": ["#8448EC", "#F1E9FF"], "고등": ["#0E9E8E", "#DDF7F3"] };
+const TT_GROUPS = [{"s":"초등","rows":[{"h":"3시","d":"월~금","c":[{"n":"인터G","t":"앤서니","c":["영어논술","독해/중등독해","문법트레이닝","원어민"]},{"n":"인터1","t":"앨리스","c":["영어논술","독해/중등독해","원어민","문법트레이닝"]},{"n":"인터2","t":"루카스","c":["LT","독해/중등독해","영어논술","원어민"]},{"n":"인터3","t":"제니","c":["LT","원어민","영어논술","독해/중등독해"]},{"n":"인터4","t":"앤서니","c":["원어민","독해/중등독해","영어논술","LT"]}]},{"h":"3시","d":"월~목","c":[{"n":"파닉스","t":"루나","c":["파닉스","클래스 무비"]}]},{"h":"4시","d":"월수금","c":[{"n":"어드밴스G","t":"앨리스","c":["원어민","문법트레이닝","영어논술","독해/중등독해"]},{"n":"어드밴스1","t":"제니","c":["문법트레이닝","원어민","영어논술","독해/중등독해"]},{"n":"어드밴스2","t":"제니","c":["영어논술","원어민","문법트레이닝","독해/중등독해"]},{"n":"어드밴스4","t":"루나","c":["영어논술","문법트레이닝","원어민","독해/중등독해"]},{"n":"아너스3","t":"앤서니","c":["영어논술","독해/중등독해","원어민","문법트레이닝"]},{"n":"아너스5","t":"루카스","c":["영어논술","독해/중등독해","문법트레이닝","원어민"]}]},{"h":"4시","d":"화목","c":[{"n":"아너스G","t":"앤서니","c":["원어민","영어논술","문법트레이닝","독해/중등독해"]},{"n":"아너스1","t":"앨리스","c":["문법트레이닝","영어논술","독해/중등독해","원어민"]},{"n":"아너스2","t":"루나","c":["영어논술","원어민","독해/중등독해","문법트레이닝"]},{"n":"아너스4","t":"소라","c":["영어논술","문법트레이닝","원어민","독해/중등독해"]},{"n":"어드밴스3","t":"루카스","c":["독해/중등독해","원어민","영어논술","문법트레이닝"]}]}]},{"s":"중등","rows":[{"h":"5시 35분","d":"월수금","c":[{"n":"LG","t":"앨리스","c":["원어민","문법트레이닝","수능형독해","서술형대비"]},{"n":"LU1","t":"루나","c":["서술형대비","수능형독해","문법트레이닝"]},{"n":"MG1","t":"제니","c":["서술형대비","원어민","문법트레이닝","수능형독해"]},{"n":"MG2","t":"소라","c":["서술형대비","수능형독해","원어민","문법트레이닝"]},{"n":"MG3","t":"루카스","c":["서술형대비","수능형독해","문법트레이닝"]},{"n":"M1","t":"앤서니","c":["서술형대비","수능형독해","문법트레이닝"]}]},{"h":"6시 20분","d":"화목","c":[{"n":"LA","t":"앨리스","c":["서술형대비","문법트레이닝","수능형독해"]},{"n":"M2","t":"소라","c":["서술형대비","문법트레이닝","수능형독해"]},{"n":"LU3","t":"루나","c":["서술형대비","문법트레이닝","수능형독해"]},{"n":"S1","t":"루카스","c":["문법트레이닝","서술형대비","수능형독해"]},{"n":"M3","t":"제니","c":["수능형독해","문법트레이닝","서술형대비"]}]},{"h":"7시 10분","d":"월수금","c":[{"n":"S2","t":"앤서니","c":["서술형대비","수능형독해","문법트레이닝"]},{"n":"S3","t":"앨리스","c":["서술형대비","수능형독해","문법트레이닝"]},{"n":"S4","t":"루카스","c":["서술형대비","수능형독해","문법트레이닝"]},{"n":"LJ","t":"제니","c":["서술형대비","수능형독해","문법트레이닝"]},{"n":"LU2","t":"루나","c":["서술형대비","수능형독해","문법트레이닝"]}]}]},{"s":"고등","rows":[{"h":"","d":"","c":[{"n":"은행고1","t":"조셉","c":["내신","모의고사","수능형독해","서술형대비"],"sub":"화목 5시"},{"n":"신천고3","t":"조셉","c":["수능형독해","모의고사","내신"],"sub":"화목 7시 30분"},{"n":"신천고1","t":"조셉","c":["내신","모의고사","수능형독해","서술형대비"],"sub":"수금 7시 30분"},{"n":"소래은행고3","t":"조셉","c":["내신","모의고사","수능형독해"],"sub":"월수 5시"},{"n":"소래고2","t":"조셉","c":["내신","모의고사","수능형독해"],"sub":"월 7시 30분 · 금 5시"},{"n":"소래고1","t":"소라","c":["수능형독해","서술형대비","내신","모의고사"],"sub":"월수 7시 30분"}]}]}];
+const TT_CLASSES = TT_GROUPS.flatMap(g => g.rows.flatMap(r => r.c));
 // ── 반 프리셋 (반 공통 정보 자동 저장·복원) ──
 const PRESET_KEY = "wharton_class_presets";
 const LAST_CLASS_KEY = "wharton_last_class";
@@ -269,9 +274,9 @@ function makeHTML(d) {
   const ic = k => `<span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span>`;
   const sec = (cls, icon, title, body) => `<section class="sec ${cls}"><div class="sh">${ic(icon)}<div class="st">${title}</div></div>${body}</section>`;
 
-  const cr = d.cats.map(c => { const g = c.grade || "A"; return `<div class="r"><span class="cat">${c.cat}</span><div class="ct">${c.cont}</div><span class="gb ${tone(g)}">${g}</span></div>`; }).join("");
+  const cr = d.cats.map((c, i) => { const g = c.grade || "A"; return `<div class="r"><span class="cat" style="color:${RT[i % 4][0]};background:${RT[i % 4][1]}">${c.cat}</span><div class="ct">${c.cont}</div><span class="gb ${tone(g)}">${g}</span></div>`; }).join("");
   const AC = ["#3D7BFF", "#9B5CFF", "#14B8A6", "#F0559A"];
-  const ar = d.anal.map((it, i) => `<div class="r an"><div><div class="al" style="color:${AC[i % AC.length]}">${it.label}</div><div class="ct">${it.detail}</div></div><span class="gb ${tone(it.grade)}">${it.grade}</span></div>`).join("");
+  const ar = d.anal.map((it, i) => `<div class="r an"><div><div><span class="al" style="color:${RT[i % 4][0]};background:${RT[i % 4][1]}">${it.label}</span></div><div class="ct">${it.detail}</div></div><span class="gb ${tone(it.grade)}">${it.grade}</span></div>`).join("");
 
   // 시험 결과 (월간 성취도 모의고사 / 승반고사)
   let examBlock = "";
@@ -281,15 +286,15 @@ function makeHTML(d) {
       let trendSVG = "";
       if (d.examTrend && d.examTrend.length >= 2) {
         const trend = d.examTrend.slice(-8);
-        const W = 380, H = 150, padL = 30, padR = 18, padT = 22, padB = 28;
+        const W = 430, H = 164, padL = 32, padR = 18, padT = 26, padB = 28;
         const plotW = W - padL - padR, plotH = H - padT - padB, nn = trend.length;
-        const xAt = i => padL + (nn === 1 ? plotW / 2 : (plotW * i / (nn - 1)));
+        const xAt = i => padL + 18 + (nn === 1 ? (plotW - 18) / 2 : ((plotW - 18) * i / (nn - 1)));
         const eg2n = g => ({ "A": 5, "B": 4, "C": 3, "D": 2, "E": 1 }[g] || 3);
         const yAt = g => padT + plotH - ((eg2n(g) - 1) / 4) * plotH;
         const linePts = trend.map((t, i) => `${xAt(i)},${yAt(t.grade)}`).join(" ");
-        const grid = ["A", "B", "C", "D", "E"].map(g => `<line x1="${padL}" y1="${yAt(g)}" x2="${W - padR}" y2="${yAt(g)}" stroke="#E9ECF1" stroke-width="1"/><text x="${padL - 8}" y="${yAt(g) + 3.5}" text-anchor="end" font-size="11.5" fill="#808896">${g}</text>`).join("");
-        const dots = trend.map((t, i) => { const last = i === nn - 1; return `<circle cx="${xAt(i)}" cy="${yAt(t.grade)}" r="${last ? 5.5 : 4.5}" fill="${last ? "#3D7BFF" : "#fff"}" stroke="${last ? "#fff" : "#3D7BFF"}" stroke-width="2"/><text x="${xAt(i)}" y="${yAt(t.grade) - 9}" text-anchor="middle" font-size="12" font-weight="700" fill="${last ? "#1A2030" : "#808896"}">${t.grade}</text><text x="${xAt(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#808896">${t.month.replace(/^\d+년\s*/, "")}</text>`; }).join("");
-        trendSVG = `<div class="tr"><div class="trc">월간 모의고사 성적 추이 (최근 ${trend.length}회)</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;">${grid}<polyline points="${linePts}" fill="none" stroke="#3D7BFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg></div>`;
+        const grid = ["A", "B", "C", "D", "E"].map(g => `<line x1="${padL}" y1="${yAt(g)}" x2="${W - padR}" y2="${yAt(g)}" stroke="#E4E9F3" stroke-width="1"${g === "E" ? "" : ' stroke-dasharray="3 4"'}/><text x="${padL - 10}" y="${yAt(g) + 4}" text-anchor="end" font-size="12" font-weight="600" fill="#8A93A8">${g}</text>`).join("");
+        const dots = trend.map((t, i) => { const last = i === nn - 1; return `${last ? `<circle cx="${xAt(i)}" cy="${yAt(t.grade)}" r="10" fill="#9B5CFF" opacity="0.18"/>` : ""}<circle cx="${xAt(i)}" cy="${yAt(t.grade)}" r="${last ? 6 : 4.5}" fill="${last ? "#9B5CFF" : "#fff"}" stroke="${last ? "#fff" : "#5B6CF5"}" stroke-width="2.2"/><text x="${xAt(i)}" y="${yAt(t.grade) - 12}" text-anchor="middle" font-size="${last ? 14 : 12.5}" font-weight="700" fill="${last ? "#1A2030" : "#6B7690"}">${t.grade}</text><text x="${xAt(i)}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="${last ? 700 : 500}" fill="${last ? "#1A2030" : "#8A93A8"}">${t.month.replace(/^\d+년\s*/, "")}</text>`; }).join("");
+        const base = padT + plotH; trendSVG = `<div class="tr"><div class="trc">월간 모의고사 성적 추이 (최근 ${trend.length}회)</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;"><defs><linearGradient id="wrArea" gradientUnits="userSpaceOnUse" x1="0" y1="${padT}" x2="0" y2="${base}"><stop offset="0" stop-color="#5B6CF5" stop-opacity="0.24"/><stop offset="1" stop-color="#5B6CF5" stop-opacity="0"/></linearGradient><linearGradient id="wrLine" gradientUnits="userSpaceOnUse" x1="${padL}" y1="0" x2="${W - padR}" y2="0"><stop offset="0" stop-color="#3D7BFF"/><stop offset="1" stop-color="#9B5CFF"/></linearGradient></defs>${grid}<polygon points="${linePts} ${xAt(nn - 1)},${base} ${xAt(0)},${base}" fill="url(#wrArea)"/><polyline points="${linePts}" fill="none" stroke="url(#wrLine)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg></div>`;
       }
       rows += `<div class="ex"><div class="exh"><b>월간 성취도 모의고사</b><span class="gp ${etone(d.exam1Grade)}">${d.exam1Grade}등급</span></div>${d.exam1Comment ? `<p class="exc">${d.exam1Comment}</p>` : ""}${trendSVG}</div>`;
     }
@@ -300,92 +305,135 @@ function makeHTML(d) {
   // 학습 성취도
   const { avg: overallAvg, grade: overallGrade } = calcOverall(d);
   const poly = scale => { const pts = []; for (let i = 0; i < 5; i++) { const a = (i * 2 * Math.PI / 5) - Math.PI / 2; pts.push((100 + scale * Math.cos(a)).toFixed(1) + "," + (100 + scale * Math.sin(a)).toFixed(1)); } return pts.join(" "); };
-  const radarSVG = `<svg viewBox="0 0 200 200" style="display:block;width:100%;max-width:170px;margin:0 auto;">${[60, 45, 30, 15].map(s => `<polygon points="${poly(s)}" fill="${s === 60 ? "#FAFBFC" : "none"}" stroke="#E1E5EB" stroke-width="1"/>`).join("")}<polygon points="${poly(60 * overallAvg)}" fill="rgba(155,92,255,.16)" stroke="#9B5CFF" stroke-width="2" stroke-linejoin="round"/>${[["종합",100,24],["참여",176,84],["성취",148,170],["과제",52,170],["태도",24,84]].map(([l, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4B5463">${l}</text>`).join("")}<text x="100" y="107" text-anchor="middle" font-size="19" font-weight="700" fill="#1A2030">${overallGrade}</text></svg>`;
+  const radarSVG = `<svg viewBox="0 0 200 200" style="display:block;width:100%;max-width:190px;margin:0 auto;"><defs><linearGradient id="wrRadar" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="160" y2="160"><stop offset="0" stop-color="#3D7BFF" stop-opacity="0.3"/><stop offset="1" stop-color="#9B5CFF" stop-opacity="0.3"/></linearGradient></defs>${[60, 45, 30, 15].map(s => `<polygon points="${poly(s)}" fill="${s === 60 ? "#F8FAFE" : "none"}" stroke="#DFE5F1" stroke-width="1"/>`).join("")}${poly(60).split(" ").map(q => `<line x1="100" y1="100" x2="${q.split(",")[0]}" y2="${q.split(",")[1]}" stroke="#E6EBF5" stroke-width="1"/>`).join("")}<polygon points="${poly(60 * overallAvg)}" fill="url(#wrRadar)" stroke="#7B61FF" stroke-width="2.2" stroke-linejoin="round"/>${poly(60 * overallAvg).split(" ").map(q => `<circle cx="${q.split(",")[0]}" cy="${q.split(",")[1]}" r="3.2" fill="#fff" stroke="#7B61FF" stroke-width="2"/>`).join("")}${[["종합",100,24],["참여",176,84],["성취",148,170],["과제",52,170],["태도",24,84]].map(([l, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4B5568">${l}</text>`).join("")}<circle cx="100" cy="100" r="19" fill="#fff" stroke="#E4DBFF" stroke-width="1.5"/><text x="100" y="106.5" text-anchor="middle" font-size="18" font-weight="800" fill="#5B3FD6">${overallGrade}</text></svg>`;
   const summary = overallAvg >= .85 ? "우수한" : overallAvg >= .7 ? "양호한" : overallAvg >= .55 ? "안정적인" : "성장 중인";
   const summaryMsg = overallAvg >= .85
     ? `종합 평가 <b>${overallGrade}</b>, <b>${summary}</b> 학습 성취를 보이고 있어 매우 인상적입니다.`
     : overallAvg >= .7
     ? `종합 평가 <b>${overallGrade}</b>, <b>${summary}</b> 수준으로 꾸준한 학습 습관이 잘 형성되어 있습니다.`
     : `종합 평가 <b>${overallGrade}</b>, <b>${summary}</b> 단계로 앞으로의 발전이 더욱 기대됩니다.`;
-  const achievementBlock = sec("c-vi nb", "chart", "학습 성취도", `<div class="ach"><div>${radarSVG}</div><div><div class="two"><div class="stt"><small>학습태도</small><b style="color:${TC[tone(d.att)]}">${d.att}</b></div><div class="stt"><small>과제수행</small><b style="color:${TC[tone(d.hw)]}">${d.hw}</b></div></div><p class="sum">${summaryMsg}</p></div></div>`);
+  const achievementBlock = sec("c-vi nb", "chart", "학습 성취도", `<div class="ach"><div>${radarSVG}</div><div><div class="two"><div class="stt ${tone(d.att)}"><small>학습태도</small><b style="color:${TC[tone(d.att)]}">${d.att}</b></div><div class="stt ${tone(d.hw)}"><small>과제수행</small><b style="color:${TC[tone(d.hw)]}">${d.hw}</b></div></div><p class="sum">${summaryMsg}</p></div></div>`);
 
   const ps = d.photos.length > 0
-    ? sec("c-vi nb photo-section", "photo", "첨부 결과물 분석", `<div class="phs">${d.photos.slice(0, 3).map(p => `<img src="${p.url}" alt="">`).join("")}</div>${d.pa ? `<div class="pa">${d.pa}</div>` : ""}`)
+    ? sec("c-ph nb photo-section", "photo", "첨부 결과물 분석", `<div class="phs">${d.photos.slice(0, 3).map(p => `<img src="${p.url}" alt="">`).join("")}</div>${d.pa ? `<div class="pa">${d.pa}</div>` : ""}`)
     : "";
 
   const css = `*{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}
-body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#F3F4F7;color:#1A2030;font-size:14px;line-height:1.6;letter-spacing:-.011em;font-weight:500;-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact;color-adjust:exact}
-b{font-weight:700}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#EEF1F8;color:#1A2030;font-size:14px;line-height:1.6;font-weight:500;-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact;color-adjust:exact}
+b{font-weight:700}small{font-size:inherit}
 .wr{max-width:780px;margin:0 auto;padding:20px 16px 28px}
-.sheet{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px rgba(17,27,48,.05),0 4px 10px rgba(17,27,48,.06),0 28px 56px -20px rgba(17,27,48,.25)}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 28px;color:#fff;background:radial-gradient(80% 160% at 100% 0%,#24375F 0%,rgba(36,55,95,0) 60%),#111B30}
-.hd .lg{background:#F5F0E6;border-radius:12px;padding:7px 11px;box-shadow:0 0 0 1px rgba(255,255,255,.5),0 8px 18px rgba(0,0,0,.35)}.hd img{height:52px;display:block}
+.sheet{background:#F5F7FC;border-radius:24px;overflow:hidden;border:1px solid #E1E6F2;box-shadow:0 12px 34px rgba(30,45,90,.14)}
+.hd{padding:24px 28px 26px;color:#fff;background-color:#4450E0;background-image:radial-gradient(circle at 96% 0%,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 44%),linear-gradient(125deg,#2C5CE6 0%,#4F4FE3 55%,#7F52EC 100%)}
+.hd .top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hd .lg{background:#F5F0E6;border-radius:14px;padding:8px 12px;box-shadow:0 8px 20px rgba(20,20,90,.32)}.hd img{height:52px;display:block}
 .hd .t1{font-size:12.500px;letter-spacing:.28em;font-weight:700;text-align:right}
-.hd .t2{font-size:10.500px;letter-spacing:.24em;color:rgba(255,255,255,.62);margin-top:5px;text-align:right}
-.who{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;border-bottom:1px solid #EEF0F4;background:linear-gradient(180deg,#fff,#FBFCFD)}
-.who div{padding:18px 20px;border-right:1px solid #EEF0F4;min-width:0}
-.who div:last-child{border-right:none}
-.who small{display:block;font-size:10.500px;letter-spacing:.14em;font-weight:700;color:#808896;text-transform:uppercase}
-.who b{display:block;font-size:16px;margin-top:4px;letter-spacing:-.02em;line-height:1.3}
-.who .nm b{font-size:25px;letter-spacing:-.035em;line-height:1.15}
-.body{padding:20px 22px 24px;display:grid;gap:16px}
-.c-teal{--c:#3D7BFF;--cs:#E8F0FF}.c-in{--c:#14B8A6;--cs:#DDF7F3}.c-or{--c:#F0559A;--cs:#FFE9F2}.c-vi{--c:#9B5CFF;--cs:#F1E9FF}.c-ink{--c:#1A2030;--cs:#EEF0F4}
-.sec{border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px rgba(17,27,48,.07),0 8px 18px -10px rgba(17,27,48,.18)}
+.hd .t2{font-size:10.5px;letter-spacing:.26em;color:rgba(255,255,255,.78);margin-top:6px;text-align:right}
+.who{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:26px}
+.who small{display:block;font-size:10.5px;letter-spacing:.2em;font-weight:700;color:rgba(255,255,255,.78);text-transform:uppercase}
+.who .nm b{display:block;font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-top:3px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips div{background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.34);border-radius:14px;padding:9px 15px 10px;min-width:78px}
+.chips small{font-size:9.5px;letter-spacing:.18em}.chips b{display:block;font-size:16px;font-weight:700;margin-top:3px;line-height:1.25}
+.strip{height:6px;background-image:linear-gradient(90deg,#3D7BFF 0%,#9B5CFF 100%)}
+.body{padding:20px 20px 18px;display:grid;gap:16px}
+.c-teal,.c-or,.c-ig{--c:#3D7BFF;--c2:#79A7FF;--cs:#E8F0FF;--sh:rgba(61,123,255,.3)}.c-in,.c-vi,.c-ph{--c:#9B5CFF;--c2:#BD93FF;--cs:#F1E9FF;--sh:rgba(155,92,255,.3)}
+.sec{border-radius:18px;background:#fff;overflow:hidden;border:1px solid #E3E8F3;box-shadow:0 3px 10px rgba(30,45,90,.07)}
 .sec.nb{break-inside:avoid;page-break-inside:avoid}
-.sh{display:flex;align-items:center;gap:11px;padding:13px 18px;border-bottom:1px solid #EEF0F4;background:linear-gradient(180deg,#fff,#FBFCFD)}
-.ic{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;color:var(--c);background:linear-gradient(160deg,#fff 0%,var(--cs) 100%);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(17,27,48,.07),0 3px 7px -2px rgba(17,27,48,.16)}
-.st{font-size:15.500px;font-weight:700;letter-spacing:-.02em}
-.r{display:grid;grid-template-columns:132px 1fr 50px;gap:14px;align-items:center;padding:12px 18px;border-bottom:1px solid #F0F2F5;break-inside:avoid;page-break-inside:avoid}
+.sh{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid #EEF1F6;background-image:linear-gradient(90deg,var(--cs) 0%,#fff 82%)}
+.ic{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:11px;color:#fff;background-image:linear-gradient(145deg,var(--c2) 0%,var(--c) 100%);box-shadow:0 4px 9px var(--sh)}
+.st{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.r{display:grid;grid-template-columns:136px 1fr 54px;gap:14px;align-items:center;padding:13px 18px;border-bottom:1px solid #EEF1F6;break-inside:avoid;page-break-inside:avoid}
 .r:last-child{border-bottom:none}
-.r.an{grid-template-columns:1fr 50px}
-.cat{font-size:12px;font-weight:700;color:var(--c);background:var(--cs);border-radius:8px;padding:6px 8px;text-align:center;line-height:1.35}
-.ct{font-size:13.500px;color:#333B4A;line-height:1.65}
-.al{display:flex;align-items:center;gap:7px;font-size:12.500px;font-weight:700;margin-bottom:3px}
-.al:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto}
-.gb{justify-self:end;display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:34px;padding:0 8px;border-radius:10px;font-size:15px;font-weight:700;letter-spacing:-.02em}
-.gb.a,.gp.a{background:#E3F8EC;color:#0FA958}.gb.b,.gp.b{background:#E8F0FF;color:#3D7BFF}.gb.c,.gp.c{background:#FFEEDD;color:#F26A00}.gb.d,.gp.d{background:#FDF0EE;color:#E5352B}
-.ex{padding:16px 18px;border-bottom:1px solid #F0F2F5}.ex:last-child{border-bottom:none}
-.exh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.exh b{font-size:14.500px}
-.gp{font-size:13.500px;font-weight:700;padding:3px 13px;border-radius:999px}
-.exc{font-size:13.500px;color:#333B4A;margin-top:8px;line-height:1.7}
-.tr{margin-top:12px;background:#FAFBFC;border-radius:12px;padding:12px 12px 6px;box-shadow:inset 0 0 0 1px #EEF0F4}
-.trc{font-size:11.500px;font-weight:700;color:#808896;margin-bottom:4px}.tr svg{max-width:540px;margin:0 auto}
-.ach{display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:center;padding:18px 20px}
+.r.an{grid-template-columns:1fr 54px;padding:14px 18px 13px}
+.cat{font-size:12.5px;font-weight:700;border-radius:9px;padding:7px 8px;text-align:center;line-height:1.35}
+.ct{font-size:14px;color:#2A3244;line-height:1.7}
+.al{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 12px;line-height:1.35;margin-bottom:7px}
+.gb{justify-self:end;display:inline-flex;align-items:center;justify-content:center;min-width:50px;height:36px;padding:0 8px;border-radius:11px;font-size:15.5px;font-weight:800;border:1px solid transparent}
+.gb.a,.gp.a,.stt.a{background:#E3F8EC;color:#0FA958;border-color:#BDEBD0}.gb.b,.gp.b,.stt.b{background:#E8F0FF;color:#3D7BFF;border-color:#C6D8FF}.gb.c,.gp.c,.stt.c{background:#FFEEDD;color:#F26A00;border-color:#FFD6B0}.gb.d,.gp.d,.stt.d{background:#FDF0EE;color:#E5352B;border-color:#F8CDC9}
+.ex{padding:16px 18px;border-bottom:1px solid #EEF1F6}.ex:last-child{border-bottom:none}
+.exh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.exh b{font-size:15.5px;font-weight:800}
+.gp{font-size:14px;font-weight:800;padding:4px 15px;border-radius:999px;border:1px solid transparent}
+.exc{font-size:14px;color:#2A3244;margin-top:9px;line-height:1.7}
+.tr{margin-top:12px;background:#F8FAFE;border:1px solid #E6ECF7;border-radius:14px;padding:13px 14px 6px}
+.trc{font-size:12px;font-weight:700;color:#6B7690;margin-bottom:4px}.tr svg{max-width:540px;margin:0 auto}
+.ach{display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:center;padding:16px 20px 18px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stt{border-radius:14px;padding:12px 14px;text-align:center;background:#FAFBFC;box-shadow:inset 0 0 0 1px #EEF0F4}
-.stt small{display:block;font-size:12px;color:#808896;font-weight:600}
-.stt b{display:block;font-size:32px;letter-spacing:-.03em;line-height:1.2}
-.sum{margin-top:10px;font-size:13.500px;line-height:1.7;color:#333B4A;background:var(--cs);border-radius:12px;padding:11px 14px}
-.cm{padding:18px 20px 20px;font-size:14.500px;line-height:1.95;white-space:pre-line}
+.stt{border-radius:16px;padding:12px 14px 10px;text-align:center;border:1px solid transparent}
+.stt small{display:block;font-size:12.5px;color:#4B5568;font-weight:700}
+.stt b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
+.sum{margin-top:10px;font-size:14px;line-height:1.7;color:#2A3244;background-image:linear-gradient(90deg,#EDF2FF 0%,#F3ECFF 100%);border:1px solid #E1E0FB;border-radius:14px;padding:12px 15px}.sum b:first-child{color:#5B3FD6}
+.cm{padding:20px 22px 22px;font-size:15px;line-height:2;color:#1F2740;white-space:pre-line}
 .phs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 18px}
-.phs img{width:100%;height:200px;object-fit:cover;border-radius:12px;display:block;box-shadow:0 0 0 1px rgba(17,27,48,.06),0 8px 16px -8px rgba(17,27,48,.3)}
-.pa{margin:0 18px 18px;font-size:13.500px;line-height:1.75;color:#333B4A;background:#FAFBFC;border-radius:12px;padding:13px 15px;box-shadow:inset 0 0 0 1px #EEF0F4}
-.cta{margin-top:16px;border-radius:16px;padding:18px 20px;text-align:center;background:#fff;box-shadow:0 0 0 1px rgba(17,27,48,.07),0 8px 18px -10px rgba(17,27,48,.18);break-inside:avoid;page-break-inside:avoid}
+.phs img{width:100%;height:200px;object-fit:cover;border-radius:14px;display:block;border:1px solid #E1E6F2}
+.pa{margin:0 18px 18px;font-size:14px;line-height:1.75;color:#2A3244;background:#F8FAFE;border:1px solid #E6ECF7;border-radius:14px;padding:13px 15px}
+.cta{margin-top:16px;border-radius:18px;padding:18px 20px;text-align:center;background:#fff;border:1px solid #E3E8F3;box-shadow:0 3px 10px rgba(30,45,90,.07);break-inside:avoid;page-break-inside:avoid}
 .cta p{font-size:13.500px;font-weight:600}
-.cta a{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:#fff;text-decoration:none;border-radius:11px;padding:9px 18px;background:linear-gradient(180deg,#3A4358 0%,#1A2030 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 14px -6px rgba(17,27,48,.5)}
+.cta a{display:inline-block;margin-top:10px;font-size:13.5px;font-weight:800;color:#fff;text-decoration:none;border-radius:12px;padding:10px 20px;background-image:linear-gradient(145deg,#4F8BFF 0%,#6C6BFF 55%,#9B5CFF 100%);box-shadow:0 3px 0 #4A45C8,0 10px 18px rgba(92,104,255,.3)}
 .cta span{display:block;margin-top:7px;font-size:12px;color:#808896}
 .ft{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding:0 6px}
-.ft img{width:70px;display:block;border-radius:5px}
-.ft span{font-size:9.500px;letter-spacing:.14em;color:#A3AAB6}
+.ft img{width:74px;display:block;border-radius:6px}
+.ft span{font-size:9.5px;letter-spacing:.16em;font-weight:600;color:#9AA3B8}
 @media (max-width:560px){
- .wr{padding:10px 8px 20px}.sheet{border-radius:18px}
- .hd{padding:16px 18px}.hd img{height:40px}.hd .lg{padding:6px 9px;border-radius:10px}.hd .t1{font-size:10px;letter-spacing:.2em}.hd .t2{font-size:9px;letter-spacing:.16em}
- .who{grid-template-columns:1fr 1fr 1fr}.who .nm{grid-column:1 / -1;border-right:none;border-bottom:1px solid #EEF0F4}.who div{padding:13px 8px 13px 14px}.who div:not(.nm) b{white-space:nowrap;font-size:13.5px}.who b{font-size:14.500px}.who .nm b{font-size:24px}
- .body{padding:14px 12px 18px;gap:12px}
- .sh{padding:12px 14px}
- .r{grid-template-columns:1fr auto;gap:8px 10px;padding:13px 14px}.r .cat{justify-self:start;padding:4px 10px}.r .ct{grid-column:1 / -1;grid-row:2;font-size:14px}.r .gb{grid-column:2;grid-row:1}
+ .wr{padding:10px 8px 20px}.sheet{border-radius:20px}
+ .hd{padding:18px 18px 20px}.hd img{height:40px}.hd .lg{padding:6px 9px;border-radius:11px}.hd .t1{font-size:10px;letter-spacing:.2em}.hd .t2{font-size:9px;letter-spacing:.16em}
+ .who{margin-top:18px;gap:12px}.who .nm b{font-size:32px}.chips{gap:6px}.chips div{padding:7px 11px 8px;min-width:0}.chips b{font-size:13.5px;white-space:nowrap}
+ .body{padding:14px 10px 16px;gap:12px}
+ .sh{padding:12px 14px}.st{font-size:15px}
+ .r{grid-template-columns:1fr auto;gap:8px 10px;padding:13px 14px}.r .cat{justify-self:start;padding:5px 11px}.r .ct{grid-column:1 / -1;grid-row:2;font-size:14.5px}.r .gb{grid-column:2;grid-row:1}
  .r.an{grid-template-columns:1fr auto}.r.an .ct{grid-column:auto;grid-row:auto}
  .ex{padding:14px}.ach{grid-template-columns:1fr;padding:16px 14px;gap:14px}
- .cm{padding:16px;font-size:15px}
+ .cm{padding:16px;font-size:15.5px;line-height:1.95}
  .phs{gap:6px;padding:14px}.phs img{height:118px;border-radius:10px}.pa{margin:0 14px 14px}
  .ft span{display:none}
 }
-@media print{@page{margin:9mm;size:A4}body{background:#fff}.wr{padding:0;max-width:none}.sheet{border-radius:0;box-shadow:none}.body{padding:14px 0 0}.sec,.cta{box-shadow:none;border:1px solid #E1E5EB}.hd .lg,.phs img{box-shadow:none}.photo-section{page-break-before:auto}}`;
+@media print{@page{margin:9mm;size:A4}body{background:#fff}.wr{padding:0;max-width:none}.sheet{border-radius:0;box-shadow:none;border:none;background:#fff}.body{padding:14px 0 0}.sec,.cta{box-shadow:none;border:1px solid #E1E5EB}.hd .lg,.ic,.cta a{box-shadow:none}.photo-section{page-break-before:auto}}`;
 
-  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>와튼_${d.name}_${d.month}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>${css}</style></head><body data-wr="2"><div class="wr"><div class="sheet"><header class="hd"><div class="lg"><img src="${LOGO_SRC}" alt="WHARTON ENGLISH SCHOOL"></div><div><div class="t1">WHARTON ENGLISH SCHOOL</div><div class="t2">MONTHLY PROGRESS REPORT</div></div></header><div class="who">${[["Name", d.name, "nm"], ["Class", d.cls, ""], ["Teacher", d.tchr, ""], ["Month", d.month, ""]].map(([k, v, c]) => `<div class="${c}"><small>${k}</small><b>${v}</b></div>`).join("")}</div><div class="body">${sec("c-teal", "book", "학습진도평가", cr)}${sec("c-in", "search", "학습 분석 리포트", ar)}${examBlock}${achievementBlock}${sec("c-ink nb", "pen", "TEACHER'S COMMENTS AND FEEDBACK", `<div class="cm">${d.cmt}</div>`)}${ps}</div></div><div class="cta"><p>자녀의 학습에 대해 궁금한 점이 있으시면 언제든 상담을 신청해 주세요</p><a href="${CONSULT_URL}">와튼영어스쿨 상담 신청</a><span>${CONSULT_URL.replace(/^https?:\/\//, "")}</span></div><div class="ft"><img src="${LOGO_SRC}" alt=""><span>WHARTON ENGLISH SCHOOL — MONTHLY PROGRESS REPORT</span></div></div><script>if(window.self===window.top)window.addEventListener("load",function(){setTimeout(function(){window.print();},900);});<\/script></body></html>`;
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>와튼_${d.name}_${d.month}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>${css}</style></head><body data-wr="2"><div class="wr"><div class="sheet"><header class="hd"><div class="top"><div class="lg"><img src="${LOGO_SRC}" alt="WHARTON ENGLISH SCHOOL"></div><div><div class="t1">WHARTON ENGLISH SCHOOL</div><div class="t2">MONTHLY PROGRESS REPORT</div></div></div><div class="who"><div class="nm"><small>Name</small><b>${d.name}</b></div><div class="chips">${[["Class", d.cls], ["Teacher", d.tchr], ["Month", d.month]].map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join("")}</div></div></header><div class="body">${sec("c-teal", "book", "학습진도평가", cr)}${sec("c-in", "search", "학습 분석 리포트", ar)}${examBlock}${achievementBlock}${sec("c-ig nb", "pen", "TEACHER'S COMMENTS AND FEEDBACK", `<div class="cm">${d.cmt}</div>`)}${ps}</div><div class="strip"></div></div><div class="cta"><p>자녀의 학습에 대해 궁금한 점이 있으시면 언제든 상담을 신청해 주세요</p><a href="${CONSULT_URL}">와튼영어스쿨 상담 신청</a><span>${CONSULT_URL.replace(/^https?:\/\//, "")}</span></div><div class="ft"><img src="${LOGO_SRC}" alt=""><span>WHARTON ENGLISH SCHOOL — MONTHLY PROGRESS REPORT</span></div></div><script>if(window.self===window.top)window.addEventListener("load",function(){setTimeout(function(){window.print();},900);});<\/script></body></html>`;
 }
 
-const inp = { width: "100%", padding: "9px 12px", border: "1.5px solid #ddd", borderRadius: 7, fontSize: 13, outline: "none", fontFamily: "inherit", background: "#fff" };
+const inp = { width: "100%", padding: "11px 13px", boxSizing: "border-box", border: "1.5px solid #D5DCEA", borderRadius: 10, fontSize: 15, outline: "none", fontFamily: "inherit", background: "#fff", boxShadow: "inset 0 1px 2px rgba(40,60,120,0.07)" };
+const BL = "#3D7BFF";
+const UI_FONT = "'Pretendard Variable',Pretendard,'Malgun Gothic','Apple SD Gothic Neo',sans-serif";
+const BTN_MAIN = { background: "linear-gradient(145deg, #4F8BFF 0%, #6C6BFF 55%, #9B5CFF 100%)", color: "#fff", border: "none", fontWeight: 800, cursor: "pointer", letterSpacing: "0.01em", boxShadow: "0 3px 0 #4A45C8, 0 14px 26px rgba(92,104,255,0.34), inset 0 1px 1px rgba(255,255,255,0.45)", textShadow: "0 1px 2px rgba(40,40,120,0.35)", transition: "all 0.12s" };
+const ICO = {
+  chart: "M4 20V11M10 20V4M16 20v-7M21 20H3", star: "M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8L12 3z",
+  pen: "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4", camera: "M4 8h3l2-3h6l2 3h3v11H4V8zM12 10.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z",
+  print: "M7 9V4h10v5M7 17H4v-6a2 2 0 012-2h12a2 2 0 012 2v6h-3M7 14h10v6H7v-6z", copy: "M9 9h11v11H9V9zM5 15H4V4h11v1",
+  book: "M5 5.5A1.5 1.5 0 016.5 4H19v13.5H6.5A1.5 1.5 0 005 19zM5 19a1.5 1.5 0 001.5 1.5H19M9 8.5h6", search: "M11 5.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM15.2 15.2l4.3 4.3",
+  doc: "M7 3.5h7l4 4V20a.5.5 0 01-.5.5h-10A.5.5 0 017 20zM14 3.5V8h4M9.8 13.2l1.7 1.7 3-3.4", trend: "M4 19V5M4 19h16M8 15l3.5-4 3 2.5L19 8",
+  photo: "M6.5 5h11a3 3 0 013 3v8a3 3 0 01-3 3h-11a3 3 0 01-3-3V8a3 3 0 013-3zM9 8.6a1.6 1.6 0 100 3.2 1.6 1.6 0 000-3.2zM4.5 17l4.8-4.3 3.4 3 2.6-2.2 4.2 3.5",
+  sliders: "M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4", bookmark: "M7 4h10v16l-5-3.5L7 20z", user: "M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 20a7.5 7.5 0 0115 0",
+  cal: "M5 6h14v14H5zM5 10h14M9 4v4M15 4v4", list: "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01", chat: "M5 5h14v10H10l-4 4v-4H5z",
+  upload: "M12 16V5M8 9l4-4 4 4M5 19h14", download: "M12 5v11M8 12l4 4 4-4M5 19h14", trash: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13",
+  refresh: "M20 11a8 8 0 10-2.3 5.7M20 5v6h-6", alert: "M12 4l9 16H3zM12 10v5M12 17.5h.01"
+};
+const Ico = ({ n, c = "currentColor", s = 24, w = 2 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" style={{ display: "block", flexShrink: 0 }}><path d={ICO[n]} /></svg>;
+const IcoI = ({ n, c, s = 17 }) => <span style={{ display: "inline-flex", verticalAlign: "-0.2em", marginRight: 6 }}><Ico n={n} c={c} s={s} /></span>;
+const IcoT = ({ n, c, bg, s = 36 }) => <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: s, height: s, borderRadius: 11, verticalAlign: "middle", marginRight: 10, background: `linear-gradient(160deg,#fff,${bg})`, border: "1px solid rgba(17,27,48,0.07)", boxShadow: "inset 0 1px 0 #fff, 0 2px 0 #D3DEF6, 0 6px 12px rgba(61,123,255,0.14)" }}><Ico n={n} c={c} s={19} /></span>;
+const BTN_SUB = { background: "linear-gradient(180deg,#FFFFFF,#F3F6FC)", color: "#3A4660", border: "1px solid #D5DCEA", fontWeight: 700, cursor: "pointer", boxShadow: "inset 0 1px 0 #fff, 0 2px 0 #D5DCEA, 0 5px 10px rgba(40,60,120,0.10)" };
+const BTN_CHIP = { fontSize: 12.5, fontWeight: 700, color: "#2F66E0", background: "linear-gradient(180deg,#FFFFFF,#E6EEFF)", border: "1px solid #B9CEFF", borderRadius: 9, padding: "5px 11px", cursor: "pointer", boxShadow: "inset 0 1px 0 #fff, 0 2px 0 #C7D7FB, 0 4px 8px rgba(61,123,255,0.14)" };
+// 리포트 본문(화면 미리보기 · PNG · JPG) — 이미지 저장기가 못 그리는 것(음수 번짐 그림자, 글자 그라데이션)은 쓰지 않는다
+const TONE = { A: ["#E3F8EC", "#0FA958", "#BDEBD0"], B: ["#E8F0FF", "#3D7BFF", "#C6D8FF"], C: ["#FFEEDD", "#F26A00", "#FFD6B0"] };
+const tn = g => TONE[String(g || "A")[0]] || ["#FDF0EE", "#E5352B", "#F8CDC9"];
+const tnBg = g => tn(g)[0];
+const tnFg = g => tn(g)[1];
+const tnBd = g => tn(g)[2];
+const RT = [["#3A4660", "#EEF2F9"], ["#3A4660", "#EEF2F9"], ["#3A4660", "#EEF2F9"], ["#3A4660", "#EEF2F9"]];
+const RGB = { display: "flex", alignItems: "center", justifyContent: "center", minWidth: 50, height: 36, padding: "0 8px", boxSizing: "border-box", borderRadius: 11, fontSize: 15.5, fontWeight: 800 };
+const RTA = { width: "100%", boxSizing: "border-box", display: "block", color: "#1A2030", fontFamily: "inherit", fontWeight: 500, border: "none", outline: "none", background: "transparent", padding: 0, margin: 0 };
+const RSEC = { blue: ["#3D7BFF", "#79A7FF", "#E8F0FF", "rgba(61,123,255,0.30)"], mint: ["#9B5CFF", "#BD93FF", "#F1E9FF", "rgba(155,92,255,0.30)"], pink: ["#3D7BFF", "#79A7FF", "#E8F0FF", "rgba(61,123,255,0.30)"], purple: ["#9B5CFF", "#BD93FF", "#F1E9FF", "rgba(155,92,255,0.30)"], indigo: ["#3D7BFF", "#79A7FF", "#E8F0FF", "rgba(61,123,255,0.30)"], photo: ["#9B5CFF", "#BD93FF", "#F1E9FF", "rgba(155,92,255,0.30)"] };
+const RSec = ({ k, n, t, hint, last, children }) => {
+  const [c, c2, cs, sh] = RSEC[k];
+  return (
+    <div style={{ borderRadius: 18, background: "#fff", overflow: "hidden", border: "1px solid #E3E8F3", boxShadow: "0 3px 10px rgba(30,45,90,0.07)", marginBottom: last ? 0 : 16 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 18px", borderBottom: "1px solid #EEF1F6", backgroundImage: `linear-gradient(90deg, ${cs} 0%, #FFFFFF 82%)` }}>
+        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, borderRadius: 11, flexShrink: 0, backgroundImage: `linear-gradient(145deg, ${c2} 0%, ${c} 100%)`, boxShadow: `0 4px 9px ${sh}` }}><Ico n={n} c="#fff" s={19} w={2} /></span>
+        <div style={{ fontSize: 16, fontWeight: 800, letterSpacing: "-0.02em", flex: 1 }}>{t}</div>
+        {hint && <span data-no-capture="true" style={{ fontSize: 11.5, color: "#808896" }}>{hint}</span>}
+      </div>
+      {children}
+    </div>
+  );
+};
 const SH = ({ t, e = "", c }) => <div style={{ background: c ? `linear-gradient(135deg, ${c}, ${c}dd)` : `linear-gradient(135deg,${N},#1a3060)`, padding: "7px 14px", borderRadius: "6px 6px 0 0" }}><span style={{ color: c ? "#fff" : G, fontSize: 10, fontWeight: 700, letterSpacing: 1 }}>{e} {t}</span></div>;
 
 export default function App() {
@@ -418,6 +466,7 @@ export default function App() {
   const [exam2CmtEdit, setExam2CmtEdit] = useState(""); // 승반고사 코멘트 편집
   const [progOverride, setProgOverride] = useState({}); // 학생별 진도 오버라이드 {인덱스: "수정된 진도내용"}
   const [editIdx, setEditIdx] = useState(-1); // 편집 중인 진도 인덱스 (-1이면 편집 없음)
+  const [ttSec, setTtSec] = useState(null); // 반 고르기에서 펼쳐 둔 부(초등·중등·고등)
   const [presets, setPresets] = useState({}); // 저장된 반 프리셋 목록
   const [showCmtHistory, setShowCmtHistory] = useState(false); // 이전 코멘트 열람 패널
   const [genSec, setGenSec] = useState(0); // AI 생성 경과 초
@@ -461,6 +510,15 @@ export default function App() {
     }
     setProgOverride({}); setEditIdx(-1); // 반이 바뀌면 학생별 개별 진도는 초기화
     try { localStorage.setItem(LAST_CLASS_KEY, clsName); } catch { }
+  };
+
+  // 시간표의 반 고르기: 이 기기에 저장한 진도가 있으면 그것을, 없으면 시간표의 담임·과목을 채운다
+  const ttOn = TT_GROUPS.find(g => g.s === ttSec) || TT_GROUPS.find(g => g.rows.some(r => r.c.some(c => c.n === cls))) || TT_GROUPS[0];
+  const pickClass = (c) => {
+    if (getPresets()[c.n]) { loadPreset(c.n); return; }
+    setCls(c.n); setTchr(c.t);
+    setCats(c.c.map(cat => ({ cat, cont: "" }))); setCg(c.c.map(() => "A"));
+    setProgOverride({}); setEditIdx(-1);
   };
 
   const syncGrades = cats.map((_, i) => cg[i] || "A");
@@ -786,21 +844,21 @@ export default function App() {
 
   // ── 랜딩 ──
   if (step === "landing") return (
-    <div style={{ background: `linear-gradient(160deg, #2e1a70 0%, #1e3460 55%, #1a2f5a 100%)`, minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "0 0 40px", fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
-      <div style={{ maxWidth: 600, width: "100%", padding: "40px 20px 0", textAlign: "center" }}>
-        <div style={{ background: "#f5f0e6", borderRadius: 18, padding: "12px 18px", marginBottom: 20, marginTop: 8, display: "inline-block", boxShadow: `0 10px 28px rgba(46,26,112,0.45), inset 0 1px 3px rgba(255,252,245,0.6)`, border: `1.5px solid ${G}` }}>
+    <div style={{ backgroundColor: "#F4F7FD", backgroundImage: "radial-gradient(560px 380px at 8% -6%, rgba(61,123,255,0.20), transparent 70%), radial-gradient(520px 360px at 100% 6%, rgba(155,92,255,0.18), transparent 70%), radial-gradient(620px 420px at 50% 112%, rgba(20,184,166,0.16), transparent 70%)", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "0 0 52px", fontFamily: UI_FONT }}>
+      <div style={{ maxWidth: 640, width: "100%", padding: "46px 22px 0", boxSizing: "border-box", textAlign: "center" }}>
+        <div style={{ background: "#f5f0e6", borderRadius: 22, padding: "12px 18px", marginBottom: 24, display: "inline-block", boxShadow: "0 16px 36px rgba(40,60,120,0.16), 0 2px 4px rgba(40,60,120,0.06), inset 0 1px 2px rgba(255,255,255,0.7)", border: "1px solid #ECE6D8" }}>
           <img src={LOGO_SRC} width={150} style={{ objectFit: "contain", display: "block", margin: "0 auto" }} />
         </div>
-        <h1 style={{ fontSize: 25, fontWeight: 900, color: "#fff", margin: "0 0 10px", lineHeight: 1.35, textShadow: "0 2px 8px rgba(0,0,0,0.3)" }}>AI 월말 리포트<br /><span style={{ color: G }}>자동 생성기</span></h1>
-        <p style={{ fontSize: 13, color: "#c5bce8", lineHeight: 1.8, margin: "0 0 24px" }}>학생 이름·등급·과목별 평가만 입력하면<br />커리큘럼 분석·코멘트·성취도까지 완성</p>
-        <button onClick={() => setStep("setup")} style={{ padding: "15px 42px", background: `linear-gradient(145deg, #d4b75e, #b8983f)`, border: "2px solid #e8d178", borderRadius: 50, fontSize: 15, fontWeight: 900, color: "#fff", cursor: "pointer", marginBottom: 10, boxShadow: `0 6px 16px rgba(0,0,0,0.3), inset 0 1px 2px rgba(255,255,255,0.6)`, textShadow: "0 1px 2px rgba(120,90,30,0.5)", transition: "all 0.12s", letterSpacing: 0.5 }} onMouseDown={e => e.currentTarget.style.transform = "translateY(2px)"} onMouseUp={e => e.currentTarget.style.transform = "translateY(0)"} onMouseLeave={e => e.currentTarget.style.transform = "translateY(0)"}>✨ 지금 바로 시작하기</button>
-        <p style={{ fontSize: 11, color: "#9a8cc8" }}>🔓 로그인 불필요 · 누구나 즉시 사용</p>
+        <h1 style={{ fontSize: 36, fontWeight: 800, color: "#141C33", margin: "0 0 14px", lineHeight: 1.25, letterSpacing: "-0.02em" }}>AI 월말 리포트<br /><span style={{ background: "linear-gradient(90deg, #3D7BFF 10%, #9B5CFF 90%)", WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "#3D7BFF" }}>자동 생성기</span></h1>
+        <p style={{ fontSize: 16, color: "#55607A", lineHeight: 1.75, margin: "0 0 30px" }}>학생 이름·등급·과목별 평가만 입력하면<br />커리큘럼 분석·코멘트·성취도까지 완성</p>
+        <button onClick={() => setStep("setup")} style={{ ...BTN_MAIN, padding: "17px 46px", borderRadius: 999, fontSize: 18, marginBottom: 14 }} onMouseDown={e => e.currentTarget.style.transform = "translateY(2px)"} onMouseUp={e => e.currentTarget.style.transform = "translateY(0)"} onMouseLeave={e => e.currentTarget.style.transform = "translateY(0)"}>지금 바로 시작하기 →</button>
+        <p style={{ fontSize: 13, color: "#8590A8", margin: 0 }}>로그인 불필요 · 누구나 즉시 사용</p>
       </div>
-      <div style={{ maxWidth: 560, width: "100%", margin: "24px 0 0", padding: "0 16px", display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 8 }}>
-        {[["🤖", "AI 커리큘럼 분석", "강점·발전·방향 자동 생성"], ["📊", "과목별 등급 평가", "A+~D 등급 직접 입력"], ["✍️", "500자 코멘트", "따뜻한 손편지 스타일"], ["📸", "결과물 사진 분석", "시험지·과제물 AI 분석"], ["🖨️", "깔끔한 인쇄/PDF", "로고·색상 완벽 출력"], ["📋", "텍스트 복사", "카카오톡 바로 공유"]].map(([ic, t, dsc], i) => (
-          <div key={i} style={{ background: "linear-gradient(145deg, rgba(106,74,216,0.18), rgba(46,26,112,0.25))", border: "1px solid rgba(196,168,79,0.25)", borderRadius: 11, padding: "11px 13px", display: "flex", gap: 8, boxShadow: "0 4px 12px rgba(46,26,112,0.3), inset 0 1px 2px rgba(255,255,255,0.1)" }}>
-            <span style={{ fontSize: 17 }}>{ic}</span>
-            <div><div style={{ fontSize: 11, fontWeight: 800, color: "#f0ece2", marginBottom: 1 }}>{t}</div><div style={{ fontSize: 10, color: "#b0a8d0", lineHeight: 1.4 }}>{dsc}</div></div>
+      <div style={{ maxWidth: 640, width: "100%", margin: "34px 0 0", padding: "0 18px", boxSizing: "border-box", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: 12 }}>
+        {[["chart", "AI 커리큘럼 분석", "강점·발전·방향 자동 생성", "#3D7BFF", "#E9F0FF"], ["star", "과목별 등급 평가", "A+~D 등급 직접 입력", "#9B5CFF", "#F1EAFF"], ["pen", "500자 코멘트", "따뜻한 손편지 스타일", "#14B8A6", "#DFF6F2"], ["camera", "결과물 사진 분석", "시험지·과제물 AI 분석", "#F0559A", "#FDE8F1"], ["print", "깔끔한 인쇄/PDF", "로고·색상 완벽 출력", "#9B5CFF", "#F1EAFF"], ["copy", "텍스트 복사", "카카오톡 바로 공유", "#3D7BFF", "#E9F0FF"]].map(([ic, t, dsc, c, bg], i) => (
+          <div key={i} style={{ background: "#fff", border: "1px solid #E4E9F4", borderRadius: 18, padding: "16px 18px", display: "flex", alignItems: "center", gap: 14, textAlign: "left", boxShadow: "inset 0 1px 0 #fff, 0 2px 0 #DDE4F1, 0 12px 24px rgba(40,60,120,0.09)" }}>
+            <div style={{ width: 46, height: 46, borderRadius: 14, background: `linear-gradient(160deg,#fff,${bg})`, border: "1px solid rgba(17,27,48,0.06)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxShadow: "inset 0 1px 0 #fff, 0 4px 9px -2px rgba(40,60,120,0.18)" }}><Ico n={ic} c={c} /></div>
+            <div><div style={{ fontSize: 16, fontWeight: 700, color: "#141C33", marginBottom: 3 }}>{t}</div><div style={{ fontSize: 13.5, color: "#6B7896", lineHeight: 1.45 }}>{dsc}</div></div>
           </div>
         ))}
       </div>
@@ -809,57 +867,88 @@ export default function App() {
 
   // ── 반 설정 ──
   if (step === "setup") return (
-    <div style={{ minHeight: "100vh", background: "#f5f2ec", display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 14px", fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
-      <div style={{ background: "#fff", borderRadius: 12, padding: 22, width: "100%", maxWidth: 420, boxShadow: "0 4px 18px rgba(15,31,66,0.1)" }}>
-        <div style={{ background: `linear-gradient(135deg, #2e1a70, #34528a)`, borderRadius: 10, padding: "16px", textAlign: "center", marginBottom: 12, display: "flex", justifyContent: "center", alignItems: "center", gap: 10, boxShadow: "inset 0 1px 3px rgba(255,255,255,0.15)" }}>
-          <div style={{ background: "#f5f0e6", borderRadius: 12, padding: "8px 12px", display: "inline-block", boxShadow: `0 5px 14px rgba(46,26,112,0.4), inset 0 1px 3px rgba(255,252,245,0.6)`, border: `1px solid ${G}` }}>
+    <div style={{ minHeight: "100vh", background: "#F4F7FD", display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 14px", fontFamily: UI_FONT }}>
+      <div style={{ background: "#fff", borderRadius: 20, padding: 26, width: "100%", boxSizing: "border-box", maxWidth: 540, border: "1px solid #E4E9F4", boxShadow: "0 16px 40px rgba(40,60,120,0.10), 0 2px 4px rgba(40,60,120,0.04)" }}>
+        <div style={{ background: "linear-gradient(120deg, #E9F0FF, #F1EAFF 55%, #DFF6F2)", borderRadius: 10, padding: "16px", textAlign: "center", marginBottom: 12, display: "flex", justifyContent: "center", alignItems: "center", gap: 10, boxShadow: "inset 0 1px 3px rgba(255,255,255,0.15)" }}>
+          <div style={{ background: "#f5f0e6", borderRadius: 12, padding: "8px 12px", display: "inline-block", boxShadow: "0 8px 20px rgba(40,60,120,0.14), inset 0 1px 2px rgba(255,255,255,0.7)", border: "1px solid #ECE6D8" }}>
             <img src={LOGO_SRC} width={110} style={{ objectFit: "contain", display: "block" }} />
           </div>
         </div>
-        <h3 style={{ color: N, margin: "0 0 4px", fontSize: 14, fontWeight: 800, textAlign: "center" }}>📌 반 공통 정보 설정</h3>
-        <p style={{ color: "#aaa", fontSize: 11, marginBottom: 14, textAlign: "center" }}>저장하면 이 기기에 자동 보관됩니다 — 다음에 켜도 그대로!</p>
-        {Object.keys(presets).length > 0 && (
-          <div style={{ marginBottom: 12 }}>
-            <label style={{ fontSize: 11, color: "#666", fontWeight: 700, display: "block", marginBottom: 5 }}>💾 저장된 반 불러오기</label>
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-              {Object.keys(presets).sort().map(k => (
-                <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 4, background: cls === k ? "#fff8e7" : "#fafaf8", border: `1.5px solid ${cls === k ? G : "#e0ddd5"}`, borderRadius: 16, padding: "4px 6px 4px 12px" }}>
-                  <button onClick={() => loadPreset(k)} style={{ background: "none", border: "none", fontSize: 11, fontWeight: cls === k ? 800 : 600, color: cls === k ? N : "#666", cursor: "pointer", padding: 0 }}>{k}</button>
-                  <button onClick={() => { if (window.confirm(`'${k}' 반 프리셋을 삭제할까요?\n(학생 코멘트·모의고사 이력은 유지됩니다)`)) { deletePreset(k); setPresets(getPresets()); } }} title="프리셋 삭제" style={{ background: "#f0f0f0", border: "none", borderRadius: "50%", width: 16, height: 16, fontSize: 9, color: "#999", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}>✕</button>
-                </span>
-              ))}
+        <h3 style={{ color: N, margin: "0 0 4px", fontSize: 16, fontWeight: 800, textAlign: "center" }}><IcoT n="sliders" c="#3D7BFF" bg="#E3ECFF" />반 공통 정보 설정</h3>
+        <p style={{ color: "#aaa", fontSize: 13, marginBottom: 14, textAlign: "center" }}>저장하면 이 기기에 자동 보관됩니다</p>
+        <div style={{ marginBottom: 14, background: "#F7F9FC", border: "1px solid #E3E8F3", borderRadius: 14, padding: 12, boxShadow: "inset 0 1px 0 #fff" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+            <label style={{ fontSize: 13, color: "#3A4660", fontWeight: 800 }}><IcoI n="cal" c="#9B5CFF" />반 고르기 <span style={{ fontWeight: 600, color: "#9AA3B5" }}>· {TT_LABEL}</span></label>
+            <div style={{ display: "inline-flex", background: "#E9EDF5", borderRadius: 11, padding: 3, gap: 2 }}>
+              {TT_GROUPS.map(g => { const on = g.s === ttOn.s; return (
+                <button key={g.s} onClick={() => setTtSec(g.s)} style={{ fontFamily: "inherit", fontSize: 13, fontWeight: on ? 800 : 600, color: on ? (TT_SEC_COLOR[g.s] || [BL])[0] : "#7A8499", background: on ? "#fff" : "transparent", border: "none", borderRadius: 9, padding: "6px 16px", cursor: "pointer", boxShadow: on ? "0 1px 0 #D3DBEA, 0 3px 8px rgba(40,60,120,0.10)" : "none" }}>{g.s}<span style={{ marginLeft: 5, fontSize: 11.5, fontWeight: 600, color: "#9AA3B5" }}>{g.rows.reduce((a, r) => a + r.c.length, 0)}</span></button>
+              ); })}
             </div>
           </div>
-        )}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 10 }}>
-          <div><label style={{ fontSize: 11, color: "#666", display: "block", marginBottom: 4 }}>반 (CLASS)</label><input style={inp} placeholder="예: M1" value={cls} onChange={e => setCls(e.target.value)} /></div>
-          <div><label style={{ fontSize: 11, color: "#666", display: "block", marginBottom: 4 }}>담당 선생님</label><input style={inp} placeholder="예: Alice" value={tchr} onChange={e => setTchr(e.target.value)} /></div>
+          {(() => { const [fg, bg] = TT_SEC_COLOR[ttOn.s] || ["#55607A", "#EEF2F9"]; return (
+            <div style={{ background: "#fff", border: "1px solid #E3E8F3", borderRadius: 12, overflow: "hidden", boxShadow: "0 2px 6px rgba(40,60,120,0.05)" }}>
+              {ttOn.rows.map((r, ri) => (
+                <div key={ri} style={{ display: "flex", alignItems: "stretch", borderTop: ri ? "1px solid #EDF0F6" : "none" }}>
+                  {r.h && <div style={{ flex: "0 0 86px", background: bg, padding: "10px 6px", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", textAlign: "center", lineHeight: 1.3 }}><b style={{ fontSize: 13.5, fontWeight: 800, color: "#1A2030" }}>{r.h}</b><span style={{ fontSize: 12, fontWeight: 700, color: fg }}>{r.d}</span></div>}
+                  <div style={{ flex: 1, minWidth: 0, display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${r.h ? 92 : 150}px, 1fr))`, gap: 6, padding: 8 }}>
+                    {r.c.map(c => { const on = cls === c.n, saved = !!presets[c.n]; return (
+                      <div key={c.n} style={{ position: "relative" }}>
+                        <button onClick={() => pickClass(c)} title={`${c.t} 선생님${saved ? " · 저장한 진도 있음" : ""}`} style={{ width: "100%", minHeight: c.sub ? 46 : 36, boxSizing: "border-box", fontFamily: "inherit", cursor: "pointer", background: on ? "#EEF4FF" : "linear-gradient(180deg,#FFFFFF,#F6F8FC)", border: `1.5px solid ${on ? BL : "#DCE3F0"}`, borderRadius: 10, padding: "5px 8px", boxShadow: on ? "inset 0 1px 0 #fff, 0 2px 0 #B9CEFF, 0 5px 10px rgba(61,123,255,0.14)" : "inset 0 1px 0 #fff, 0 2px 0 #DCE3F0", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1 }}>
+                          <span style={{ fontSize: 13, fontWeight: on ? 800 : 600, color: on ? N : "#3A4660", display: "inline-flex", alignItems: "center", gap: 5 }}>{c.n}{saved && <span style={{ width: 6, height: 6, borderRadius: "50%", background: fg, display: "inline-block" }} />}</span>
+                          {c.sub && <span style={{ fontSize: 11.5, fontWeight: 600, color: "#9AA3B5" }}>{c.sub}</span>}
+                        </button>
+                        {on && saved && <button onClick={() => { if (window.confirm(`'${c.n}' 반에 저장한 진도를 지울까요?\n(학생 코멘트·모의고사 이력은 유지됩니다)`)) { deletePreset(c.n); setPresets(getPresets()); } }} title="저장한 진도 지우기" style={{ position: "absolute", top: -6, right: -6, background: "#fff", border: "1px solid #DCE3F0", borderRadius: "50%", width: 18, height: 18, fontSize: 11, color: "#8A93A6", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0, boxShadow: "0 1px 3px rgba(40,60,120,0.15)" }}>✕</button>}
+                      </div>
+                    ); })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ); })()}
+          <p style={{ fontSize: 12, color: "#9AA3B5", margin: "8px 0 0" }}>반을 누르면 담임 선생님과 과목이 채워집니다. 점이 있는 반은 이 기기에 진도를 저장해 둔 반입니다.</p>
+          {Object.keys(presets).filter(k => !TT_CLASSES.some(c => c.n === k)).length > 0 && (
+            <div style={{ borderTop: "1px dashed #DCE3F0", marginTop: 8, paddingTop: 8 }}>
+              <span style={{ fontSize: 12, color: "#9AA3B5", fontWeight: 700, display: "block", marginBottom: 6 }}>시간표에 없는 이름으로 저장해 둔 반</span>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {Object.keys(presets).filter(k => !TT_CLASSES.some(c => c.n === k)).sort().map(k => (
+                  <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 4, background: cls === k ? "#EEF4FF" : "#fff", border: `1.5px solid ${cls === k ? BL : "#DCE3F0"}`, borderRadius: 18, padding: "5px 7px 5px 12px" }}>
+                    <button onClick={() => loadPreset(k)} style={{ background: "none", border: "none", fontFamily: "inherit", fontSize: 13, fontWeight: cls === k ? 800 : 600, color: cls === k ? N : "#8A93A6", cursor: "pointer", padding: 0 }}>{k}</button>
+                    <button onClick={() => { if (window.confirm(`'${k}' 반 프리셋을 삭제할까요?\n(학생 코멘트·모의고사 이력은 유지됩니다)`)) { deletePreset(k); setPresets(getPresets()); } }} title="프리셋 삭제" style={{ background: "#EEF1F7", border: "none", borderRadius: "50%", width: 16, height: 16, fontSize: 11, color: "#999", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}>✕</button>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
-        <div style={{ marginBottom: 10 }}><label style={{ fontSize: 11, color: "#666", display: "block", marginBottom: 4 }}>리포트 월</label><input style={inp} value={month} onChange={e => setMonth(e.target.value)} /></div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 10 }}>
+          <div><label style={{ fontSize: 13, color: "#666", display: "block", marginBottom: 4 }}>반 (CLASS)</label><input style={inp} placeholder="예: M1" value={cls} onChange={e => setCls(e.target.value)} /></div>
+          <div><label style={{ fontSize: 13, color: "#666", display: "block", marginBottom: 4 }}>담당 선생님</label><input style={inp} placeholder="예: Alice" value={tchr} onChange={e => setTchr(e.target.value)} /></div>
+        </div>
+        <div style={{ marginBottom: 10 }}><label style={{ fontSize: 13, color: "#666", display: "block", marginBottom: 4 }}>리포트 월</label><input style={inp} value={month} onChange={e => setMonth(e.target.value)} /></div>
         <div style={{ marginBottom: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
-            <label style={{ fontSize: 11, color: "#666", fontWeight: 700 }}>📚 학습 진도 항목</label>
-            <button onClick={() => { setCats(c => [...c, { cat: "", cont: "" }]); setCg(g => [...g, "A"]); setProgOverride({}); setEditIdx(-1); }} style={{ fontSize: 10, color: G, background: "none", border: `1px solid ${G}`, borderRadius: 5, padding: "2px 7px", cursor: "pointer" }}>+ 추가</button>
+            <label style={{ fontSize: 13, color: "#666", fontWeight: 700 }}><IcoI n="book" c="#14B8A6" />학습 진도 항목</label>
+            <button onClick={() => { setCats(c => [...c, { cat: "", cont: "" }]); setCg(g => [...g, "A"]); setProgOverride({}); setEditIdx(-1); }} style={{ ...BTN_CHIP }}>+ 추가</button>
           </div>
-          <div style={{ background: "#fafaf8", borderRadius: 6, padding: 9 }}>
+          <div style={{ background: "#F7F9FC", borderRadius: 6, padding: 9 }}>
             {cats.map((c, i) => (
-              <div key={i} style={{ background: "#fff", border: "1px solid #ece8e0", borderRadius: 6, padding: 8, marginBottom: i < cats.length - 1 ? 7 : 0 }}>
+              <div key={i} style={{ background: "#fff", border: "1px solid #E6EBF4", borderRadius: 6, padding: 8, marginBottom: i < cats.length - 1 ? 7 : 0 }}>
                 <div style={{ display: "flex", gap: 6, marginBottom: 6, alignItems: "center" }}>
-                  <select value={c.cat} onChange={e => setCats(cs => cs.map((x, j) => j === i ? { ...x, cat: e.target.value } : x))} style={{ ...inp, padding: "6px 8px", fontSize: 11, flex: 1 }}>
+                  <select value={c.cat} onChange={e => setCats(cs => cs.map((x, j) => j === i ? { ...x, cat: e.target.value } : x))} style={{ ...inp, padding: "6px 8px", fontSize: 13, flex: 1 }}>
                     <option value="">카테고리 선택</option>
                     {CATS.map(o => <option key={o} value={o}>{o}</option>)}
                   </select>
-                  {i > 0 && <button onClick={() => { setCats(cs => cs.filter((_, j) => j !== i)); setCg(gs => gs.filter((_, j) => j !== i)); setProgOverride({}); setEditIdx(-1); }} style={{ background: "#fee2e2", border: "none", borderRadius: 5, padding: "5px 9px", color: "#c00", fontSize: 11, cursor: "pointer", flexShrink: 0 }}>✕</button>}
+                  {i > 0 && <button onClick={() => { setCats(cs => cs.filter((_, j) => j !== i)); setCg(gs => gs.filter((_, j) => j !== i)); setProgOverride({}); setEditIdx(-1); }} style={{ background: "#fee2e2", border: "none", borderRadius: 5, padding: "5px 9px", color: "#c00", fontSize: 13, cursor: "pointer", flexShrink: 0 }}>✕</button>}
                 </div>
-                <textarea value={c.cont} onChange={e => setCats(cs => cs.map((x, j) => j === i ? { ...x, cont: e.target.value } : x))} style={{ ...inp, minHeight: 52, fontSize: 11, resize: "vertical" }} placeholder="진도 내용을 입력하세요..." />
+                <textarea value={c.cont} onChange={e => setCats(cs => cs.map((x, j) => j === i ? { ...x, cont: e.target.value } : x))} style={{ ...inp, minHeight: 52, fontSize: 13, resize: "vertical" }} placeholder="진도 내용을 입력하세요..." />
               </div>
             ))}
           </div>
         </div>
-        <button onClick={() => { if (!cls || !tchr) { alert("반과 선생님을 입력해주세요."); return; } if (!cats.some(c => c.cat && c.cont.trim())) { alert("학습 진도를 최소 1개 입력해주세요."); return; } savePreset(cls, { tchr, cats, cg }); setPresets(getPresets()); setStep("form"); }} style={{ width: "100%", padding: 14, background: `linear-gradient(145deg, #2a4578, #1e3460)`, color: "#fff", border: `2px solid ${G}`, borderRadius: 12, fontSize: 13, fontWeight: 900, cursor: "pointer", boxShadow: `0 5px 14px rgba(0,0,0,0.25), inset 0 1px 2px rgba(255,255,255,0.2)`, transition: "all 0.12s" }} onMouseDown={e => e.currentTarget.style.transform = "translateY(2px)"} onMouseUp={e => e.currentTarget.style.transform = "translateY(0)"} onMouseLeave={e => e.currentTarget.style.transform = "translateY(0)"}>저장하고 시작하기 →</button>
+        <button onClick={() => { if (!cls || !tchr) { alert("반과 선생님을 입력해주세요."); return; } if (!cats.some(c => c.cat && c.cont.trim())) { alert("학습 진도를 최소 1개 입력해주세요."); return; } savePreset(cls, { tchr, cats, cg }); setPresets(getPresets()); setStep("form"); }} style={{ width: "100%", boxSizing: "border-box", padding: 14, background: BTN_MAIN.background, color: "#fff", border: "none", borderRadius: 14, fontSize: 16, fontWeight: 800, cursor: "pointer", boxShadow: BTN_MAIN.boxShadow, textShadow: BTN_MAIN.textShadow, transition: "all 0.12s" }} onMouseDown={e => e.currentTarget.style.transform = "translateY(2px)"} onMouseUp={e => e.currentTarget.style.transform = "translateY(0)"} onMouseLeave={e => e.currentTarget.style.transform = "translateY(0)"}>저장하고 시작하기 →</button>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginTop: 10 }}>
-          <button onClick={() => { if (exportAllData()) alert("✅ 백업 파일이 다운로드됐어요.\n다른 PC에서 '복원'으로 불러오면 이력이 그대로 옮겨집니다."); else alert("백업 실패"); }} style={{ padding: 8, background: "#fff", color: "#666", border: "1px solid #ddd", borderRadius: 8, fontSize: 10.5, fontWeight: 700, cursor: "pointer" }}>📤 이력 백업 (JSON)</button>
-          <button onClick={() => restoreRef.current.click()} style={{ padding: 8, background: "#fff", color: "#666", border: "1px solid #ddd", borderRadius: 8, fontSize: 10.5, fontWeight: 700, cursor: "pointer" }}>📥 이력 복원</button>
+          <button onClick={() => { if (exportAllData()) alert("✅ 백업 파일이 다운로드됐어요.\n다른 PC에서 '복원'으로 불러오면 이력이 그대로 옮겨집니다."); else alert("백업 실패"); }} style={{ ...BTN_SUB, padding: 11, borderRadius: 12, fontSize: 13.5 }}><IcoI n="upload" c="#3D7BFF" />이력 백업 (JSON)</button>
+          <button onClick={() => restoreRef.current.click()} style={{ ...BTN_SUB, padding: 11, borderRadius: 12, fontSize: 13.5 }}><IcoI n="download" c="#9B5CFF" />이력 복원</button>
           <input ref={restoreRef} type="file" accept="application/json,.json" style={{ display: "none" }} onChange={async e => {
             const f = e.target.files && e.target.files[0];
             e.target.value = "";
@@ -869,7 +958,7 @@ export default function App() {
             if (r.ok) setPresets(getPresets());
           }} />
         </div>
-        <p style={{ fontSize: 9.5, color: "#bbb", textAlign: "center", marginTop: 6, lineHeight: 1.5 }}>코멘트 이력·모의고사 추이·반 프리셋은 이 기기 브라우저에 저장됩니다.<br />PC를 바꾸거나 브라우저를 초기화하기 전에 백업해 두세요.</p>
+        <p style={{ fontSize: 11.5, color: "#bbb", textAlign: "center", marginTop: 6, lineHeight: 1.5 }}>코멘트 이력·모의고사 추이·반 프리셋은 이 기기 브라우저에 저장됩니다.<br />PC를 바꾸거나 브라우저를 초기화하기 전에 백업해 두세요.</p>
       </div>
     </div>
   );
@@ -878,55 +967,55 @@ export default function App() {
   if (step === "form" || step === "generating") {
     const isG = step === "generating";
     return (
-      <div style={{ minHeight: "100vh", background: "#f5f2ec", fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
-        <div style={{ background: `linear-gradient(135deg, #2e1a70, #1e3460 55%, #34528a)`, padding: "16px 0 12px", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <div style={{ background: "#f5f0e6", borderRadius: 12, padding: "7px 11px", display: "inline-block", boxShadow: `0 6px 16px rgba(46,26,112,0.4), inset 0 1px 3px rgba(255,252,245,0.6)`, border: `1px solid ${G}` }}>
+      <div style={{ minHeight: "100vh", background: "#F4F7FD", fontFamily: UI_FONT }}>
+        <div style={{ background: "linear-gradient(120deg, #E9F0FF, #F1EAFF 55%, #DFF6F2)", padding: "16px 0 12px", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <div style={{ background: "#f5f0e6", borderRadius: 12, padding: "7px 11px", display: "inline-block", boxShadow: "0 8px 20px rgba(40,60,120,0.14), inset 0 1px 2px rgba(255,255,255,0.7)", border: "1px solid #ECE6D8" }}>
             <img src={LOGO_SRC} width={120} style={{ objectFit: "contain", display: "block" }} />
           </div>
-          <div style={{ color: "#e8d9a8", fontSize: 9, letterSpacing: 5, marginTop: 8, fontWeight: 600 }}>MONTHLY PROGRESS REPORT</div>
-          <div style={{ width: 32, height: 2, background: G, margin: "5px auto 0" }} />
+          <div style={{ color: "#6B7896", fontSize: 11, letterSpacing: 4, marginTop: 8, fontWeight: 600 }}>MONTHLY PROGRESS REPORT</div>
+          <div style={{ width: 44, height: 3, borderRadius: 3, background: "linear-gradient(90deg, #3D7BFF, #9B5CFF, #14B8A6)", margin: "7px auto 0" }} />
         </div>
-        <div style={{ background: "#fff", borderBottom: "2px solid #e8e4db", padding: "7px 14px", maxWidth: 480, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ fontSize: 12, color: N, display: "flex", gap: 12, flexWrap: "wrap" }}>
-            <span>📌 <b>{cls}</b></span><span style={{ color: "#888" }}>👩‍🏫 {tchr}선생님</span><span style={{ color: "#888" }}>📅 {month}</span>
+        <div style={{ background: "#fff", borderBottom: "2px solid #E4E9F4", padding: "10px 16px", boxSizing: "border-box", maxWidth: 580, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div style={{ fontSize: 14, color: N, display: "flex", gap: 12, flexWrap: "wrap" }}>
+            <span><IcoI n="sliders" c="#3D7BFF" /><b>{cls}</b></span><span style={{ color: "#888" }}><IcoI n="user" c="#9B5CFF" />{tchr}선생님</span><span style={{ color: "#888" }}><IcoI n="cal" c="#14B8A6" />{month}</span>
           </div>
-          <button onClick={() => setStep("setup")} style={{ fontSize: 10, color: G, background: "none", border: `1px solid ${G}`, borderRadius: 5, padding: "2px 7px", cursor: "pointer" }}>수정</button>
+          <button onClick={() => setStep("setup")} style={{ ...BTN_CHIP }}>수정</button>
         </div>
-        <div style={{ maxWidth: 480, margin: "14px auto 32px", background: "#fff", borderRadius: 12, boxShadow: "0 4px 18px rgba(15,31,66,0.1)", padding: 22 }}>
+        <div style={{ maxWidth: 580, boxSizing: "border-box", margin: "16px auto 36px", background: "#fff", borderRadius: 20, border: "1px solid #E4E9F4", boxShadow: "0 16px 40px rgba(40,60,120,0.10), 0 2px 4px rgba(40,60,120,0.04)", padding: 26 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
-            <div style={{ background: "#fff8e7", border: `1px solid ${G}`, borderRadius: 7, padding: "6px 8px", fontSize: 15 }}>✏️</div>
-            <div><h2 style={{ fontSize: 14, fontWeight: 800, color: N, margin: 0 }}>학생 정보 입력</h2><p style={{ fontSize: 11, color: "#aaa", margin: 0 }}>이름, 등급, 과목별 평가를 입력하세요</p></div>
+            <div style={{ background: "linear-gradient(160deg,#fff,#E3ECFF)", border: "1px solid #C9D8FB", borderRadius: 12, padding: "9px 10px", display: "flex", boxShadow: "inset 0 1px 0 #fff, 0 2px 0 #C7D7FB, 0 6px 12px rgba(61,123,255,0.16)", fontSize: 17 }}><Ico n="pen" c="#3D7BFF" s={20} /></div>
+            <div><h2 style={{ fontSize: 16, fontWeight: 800, color: N, margin: 0 }}>학생 정보 입력</h2><p style={{ fontSize: 13, color: "#aaa", margin: 0 }}>이름, 등급, 과목별 평가를 입력하세요</p></div>
           </div>
           <div style={{ marginBottom: 12 }}>
-            <label style={{ fontSize: 11, color: "#666", display: "block", marginBottom: 4 }}>👤 학생 이름 <span style={{ color: "red" }}>*</span></label>
-            <input style={{ ...inp, fontSize: 14, fontWeight: 600 }} placeholder="예: 김주하" value={name} onChange={e => setName(e.target.value)} />
+            <label style={{ fontSize: 13, color: "#666", display: "block", marginBottom: 4 }}><IcoI n="user" c="#3D7BFF" />학생 이름 <span style={{ color: "red" }}>*</span></label>
+            <input style={{ ...inp, fontSize: 16, fontWeight: 600 }} placeholder="예: 김주하" value={name} onChange={e => setName(e.target.value)} />
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
-            <div><label style={{ fontSize: 11, color: "#666", display: "block", marginBottom: 4 }}>📊 학습 태도 등급</label>
-              <select value={att} onChange={e => setAtt(e.target.value)} style={{ ...inp, fontSize: 13, fontWeight: 700, color: N }}>{GRS.map(g => <option key={g}>{g}</option>)}</select></div>
-            <div><label style={{ fontSize: 11, color: "#666", display: "block", marginBottom: 4 }}>📝 과제 수행 등급</label>
-              <select value={hw} onChange={e => setHw(e.target.value)} style={{ ...inp, fontSize: 13, fontWeight: 700, color: N }}>{GRS.map(g => <option key={g}>{g}</option>)}</select></div>
+            <div><label style={{ fontSize: 13, color: "#666", display: "block", marginBottom: 4 }}><IcoI n="chart" c="#9B5CFF" />학습 태도 등급</label>
+              <select value={att} onChange={e => setAtt(e.target.value)} style={{ ...inp, fontSize: 15, fontWeight: 700, color: N }}>{GRS.map(g => <option key={g}>{g}</option>)}</select></div>
+            <div><label style={{ fontSize: 13, color: "#666", display: "block", marginBottom: 4 }}><IcoI n="doc" c="#14B8A6" />과제 수행 등급</label>
+              <select value={hw} onChange={e => setHw(e.target.value)} style={{ ...inp, fontSize: 15, fontWeight: 700, color: N }}>{GRS.map(g => <option key={g}>{g}</option>)}</select></div>
           </div>
           <div style={{ marginBottom: 16 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
-              <label style={{ fontSize: 11, fontWeight: 700, color: N }}>📋 과목별 학습 진도 평가</label>
-              <span style={{ fontSize: 9, color: G, fontWeight: 600 }}>💡 진도 박스 클릭 = 학생별 수정</span>
+              <label style={{ fontSize: 13, fontWeight: 700, color: N }}><IcoI n="list" c="#3D7BFF" />과목별 학습 진도 평가</label>
+              <span style={{ fontSize: 11, color: BL, fontWeight: 600 }}>진도 박스 클릭 = 학생별 수정</span>
             </div>
-            <div style={{ border: "1.5px solid #e0ddd5", borderRadius: 8, overflow: "hidden" }}>
+            <div style={{ border: "1.5px solid #DCE3F0", borderRadius: 8, overflow: "hidden" }}>
               {cats.filter(c => c.cat).map((c, i) => {
                 const realIdx = cats.findIndex((cc, j) => cc === c);
                 const displayCont = getContent(realIdx, c.cont);
                 const isOverridden = progOverride[realIdx] !== undefined && progOverride[realIdx] !== c.cont;
                 const isEditing = editIdx === realIdx;
                 return (
-                  <div key={realIdx} style={{ display: "grid", gridTemplateColumns: "1fr 95px", borderBottom: i < cats.filter(x => x.cat).length - 1 ? "1px solid #ece8e0" : "none", background: isOverridden ? "#fffbef" : (i % 2 === 0 ? "#fff" : "#fafaf8") }}>
+                  <div key={realIdx} style={{ display: "grid", gridTemplateColumns: "1fr 104px", borderBottom: i < cats.filter(x => x.cat).length - 1 ? "1px solid #E6EBF4" : "none", background: isOverridden ? "#F3EEFF" : (i % 2 === 0 ? "#fff" : "#F7F9FC") }}>
                     <div style={{ padding: "8px 11px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 4, flexWrap: "wrap" }}>
-                        <div style={{ fontSize: 10, fontWeight: 700, color: N }}>[{c.cat}]</div>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: N }}>[{c.cat}]</div>
                         {isOverridden ? (
-                          <span style={{ fontSize: 9, color: "#fff", background: G, borderRadius: 3, padding: "2px 6px", fontWeight: 800 }}>🧑‍🎓 개별 진도</span>
+                          <span style={{ fontSize: 11, color: "#fff", background: BL, borderRadius: 3, padding: "2px 6px", fontWeight: 800 }}>개별 진도</span>
                         ) : (
-                          <span style={{ fontSize: 9, color: "#999", background: "#f0f0f0", borderRadius: 3, padding: "2px 6px", fontWeight: 600 }}>반 공통</span>
+                          <span style={{ fontSize: 11, color: "#999", background: "#EEF1F7", borderRadius: 3, padding: "2px 6px", fontWeight: 600 }}>반 공통</span>
                         )}
                       </div>
                       {isEditing ? (
@@ -936,20 +1025,20 @@ export default function App() {
                           onChange={e => setProgOverride(o => ({ ...o, [realIdx]: e.target.value }))}
                           onBlur={() => setEditIdx(-1)}
                           onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); setEditIdx(-1); } if (e.key === "Escape") setEditIdx(-1); }}
-                          style={{ width: "100%", fontSize: 10.5, color: "#333", lineHeight: 1.5, border: `1.5px solid ${G}`, borderRadius: 4, padding: "5px 7px", outline: "none", fontFamily: "inherit", resize: "vertical", minHeight: 42, background: "#fffef5" }}
+                          style={{ width: "100%", boxSizing: "border-box", fontSize: 12.5, color: "#333", lineHeight: 1.5, border: `1.5px solid ${BL}`, borderRadius: 4, padding: "5px 7px", outline: "none", fontFamily: "inherit", resize: "vertical", minHeight: 42, background: "#F5F8FF" }}
                         />
                       ) : (
-                        <div onClick={() => setEditIdx(realIdx)} style={{ fontSize: 10.5, color: "#333", lineHeight: 1.5, cursor: "pointer", padding: "4px 7px", borderRadius: 4, border: "1px dashed #d4d0c8", background: "#fff", transition: "all 0.15s", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }} onMouseEnter={e => { e.currentTarget.style.background = "#fffef5"; e.currentTarget.style.borderColor = G; }} onMouseLeave={e => { e.currentTarget.style.background = "#fff"; e.currentTarget.style.borderColor = "#d4d0c8"; }}>
+                        <div onClick={() => setEditIdx(realIdx)} style={{ fontSize: 12.5, color: "#333", lineHeight: 1.5, cursor: "pointer", padding: "4px 7px", borderRadius: 4, border: "1px dashed #C9D3E6", background: "#fff", transition: "all 0.15s", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }} onMouseEnter={e => { e.currentTarget.style.background = "#F5F8FF"; e.currentTarget.style.borderColor = BL; }} onMouseLeave={e => { e.currentTarget.style.background = "#fff"; e.currentTarget.style.borderColor = "#C9D3E6"; }}>
                           <span style={{ flex: 1 }}>{displayCont}</span>
-                          <span style={{ color: G, fontSize: 10, fontWeight: 700, flexShrink: 0 }}>✏️ 수정</span>
+                          <span style={{ color: BL, fontSize: 12, fontWeight: 700, flexShrink: 0 }}><IcoI n="pen" c="#3D7BFF" s={14} />수정</span>
                         </div>
                       )}
                       {isOverridden && !isEditing && (
-                        <button onClick={() => setProgOverride(o => { const n = { ...o }; delete n[realIdx]; return n; })} style={{ marginTop: 5, fontSize: 10, background: "#fff", border: `1.5px solid ${G}`, color: G, borderRadius: 5, padding: "3px 9px", cursor: "pointer", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 3 }}>↩️ 반 공통으로 되돌리기</button>
+                        <button onClick={() => setProgOverride(o => { const n = { ...o }; delete n[realIdx]; return n; })} style={{ marginTop: 5, fontSize: 12, background: "#fff", border: `1.5px solid ${BL}`, color: BL, borderRadius: 5, padding: "3px 9px", cursor: "pointer", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 3 }}>반 공통으로 되돌리기</button>
                       )}
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: 6, borderLeft: "1px solid #ece8e0" }}>
-                      <select value={syncGrades[realIdx]} onChange={e => { const ng = [...cg]; ng[realIdx] = e.target.value; setCg(ng); }} style={{ ...gst(syncGrades[realIdx]), padding: "5px 6px", borderRadius: 6, fontSize: 12, fontWeight: 900, cursor: "pointer", outline: "none", width: "100%", textAlign: "center", border: `1.5px solid ${gcol(syncGrades[realIdx])}44`, fontFamily: "inherit" }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: 6, borderLeft: "1px solid #E6EBF4" }}>
+                      <select value={syncGrades[realIdx]} onChange={e => { const ng = [...cg]; ng[realIdx] = e.target.value; setCg(ng); }} style={{ ...gst(syncGrades[realIdx]), padding: "5px 6px", borderRadius: 6, fontSize: 14, fontWeight: 900, cursor: "pointer", outline: "none", width: "100%", boxSizing: "border-box", textAlign: "center", border: `1.5px solid ${gcol(syncGrades[realIdx])}44`, fontFamily: "inherit" }}>
                         {GRS.map(g => <option key={g}>{g}</option>)}
                       </select>
                     </div>
@@ -960,59 +1049,59 @@ export default function App() {
           </div>
           <div style={{ marginBottom: 16 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
-              <label style={{ fontSize: 11, fontWeight: 700, color: N }}>💬 코멘트 키워드 <span style={{ fontWeight: 400, color: "#aaa" }}>(선택, 특정 학생만)</span></label>
+              <label style={{ fontSize: 13, fontWeight: 700, color: N }}><IcoI n="chat" c="#9B5CFF" />코멘트 키워드 <span style={{ fontWeight: 400, color: "#aaa" }}>(선택, 특정 학생만)</span></label>
               {name.trim() && getCmtHistory(name).length > 0 && (
-                <button onClick={() => setShowCmtHistory(v => !v)} style={{ fontSize: 9, color: G, fontWeight: 700, background: "#fff8e7", border: `1px solid ${G}`, borderRadius: 4, padding: "2px 6px", cursor: "pointer" }}>
-                  📚 이전 코멘트 {getCmtHistory(name).length}개월 {showCmtHistory ? "▲ 닫기" : "▼ 보기"}
+                <button onClick={() => setShowCmtHistory(v => !v)} style={{ fontSize: 11, color: BL, fontWeight: 700, background: "#EEF4FF", border: `1px solid ${BL}`, borderRadius: 4, padding: "2px 6px", cursor: "pointer" }}>
+                  이전 코멘트 {getCmtHistory(name).length}개월 {showCmtHistory ? "▲ 닫기" : "▼ 보기"}
                 </button>
               )}
             </div>
             {showCmtHistory && name.trim() && getCmtHistory(name).length > 0 && (
-              <div style={{ border: `1px solid ${G}`, borderRadius: 7, background: "#fffdf5", padding: "8px 10px", marginBottom: 8, maxHeight: 220, overflowY: "auto" }}>
+              <div style={{ border: `1px solid ${BL}`, borderRadius: 7, background: "#F5F8FF", padding: "8px 10px", marginBottom: 8, maxHeight: 220, overflowY: "auto" }}>
                 {getCmtHistory(name).slice().reverse().map((h, i) => (
-                  <div key={i} style={{ borderBottom: i < getCmtHistory(name).length - 1 ? "1px dashed #e8dfc8" : "none", padding: "6px 0" }}>
-                    <div style={{ fontSize: 10, fontWeight: 800, color: N, marginBottom: 3 }}>📅 {h.month}</div>
-                    <div style={{ fontSize: 10.5, color: "#555", lineHeight: 1.6, whiteSpace: "pre-line" }}>{h.comment}</div>
+                  <div key={i} style={{ borderBottom: i < getCmtHistory(name).length - 1 ? "1px dashed #DCE3F0" : "none", padding: "6px 0" }}>
+                    <div style={{ fontSize: 12, fontWeight: 800, color: N, marginBottom: 3 }}>{h.month}</div>
+                    <div style={{ fontSize: 12.5, color: "#555", lineHeight: 1.6, whiteSpace: "pre-line" }}>{h.comment}</div>
                   </div>
                 ))}
-                <div style={{ fontSize: 9, color: "#aaa", marginTop: 4 }}>💡 AI가 이 내용과 겹치지 않게 새 코멘트를 작성합니다.</div>
+                <div style={{ fontSize: 11, color: "#aaa", marginTop: 4 }}>AI가 이 내용과 겹치지 않게 새 코멘트를 작성합니다.</div>
               </div>
             )}
             <textarea
               value={cmtKeywords}
               onChange={e => setCmtKeywords(e.target.value)}
               placeholder="예: 집중력 떨어짐, 숙제 자주 잊음, 단어 시험 향상&#10;→ AI가 '집중하는 시간을 조금씩 늘려가면 좋겠습니다' 식으로 자연스럽게 변환"
-              style={{ ...inp, fontSize: 11, minHeight: 56, resize: "vertical", lineHeight: 1.5 }}
+              style={{ ...inp, fontSize: 13, minHeight: 56, resize: "vertical", lineHeight: 1.5 }}
             />
-            <div style={{ fontSize: 9.5, color: "#999", marginTop: 4, lineHeight: 1.5 }}>
-              💡 비워두면 평소처럼 자동 작성됩니다. 아쉬운 점이 있으면 솔직하게 적어주세요 — AI가 '~하면 좋겠습니다' 식의 따뜻한 제안형으로 바꿔서 반영해요.
+            <div style={{ fontSize: 11.5, color: "#999", marginTop: 4, lineHeight: 1.5 }}>
+              비워두면 평소처럼 자동 작성됩니다. 아쉬운 점이 있으면 솔직하게 적어주세요 — AI가 '~하면 좋겠습니다' 식의 따뜻한 제안형으로 바꿔서 반영해요.
             </div>
           </div>
           <div style={{ marginBottom: 16 }}>
-            <label style={{ fontSize: 11, fontWeight: 700, color: N, display: "block", marginBottom: 5 }}>📝 시험 결과 <span style={{ fontWeight: 400, color: "#aaa" }}>(선택, 이번 달 본 시험 하나만)</span></label>
+            <label style={{ fontSize: 13, fontWeight: 700, color: N, display: "block", marginBottom: 5 }}><IcoI n="doc" c="#F0559A" />시험 결과 <span style={{ fontWeight: 400, color: "#aaa" }}>(선택, 이번 달 본 시험 하나만)</span></label>
             {/* 시험 종류 단일 선택 버튼 */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6, marginBottom: examType !== "none" ? 10 : 0 }}>
-              {[["none", "시험 없음", "—"], ["exam1", "📊 월간 모의고사", ""], ["exam2", "🎯 승반고사", "7·11월"]].map(([val, label, sub]) => (
-                <button key={val} onClick={() => setExamType(val)} style={{ padding: "9px 6px", borderRadius: 8, border: `1.5px solid ${examType === val ? G : "#e0ddd5"}`, background: examType === val ? "#fffdf5" : "#fafaf8", cursor: "pointer", fontSize: 11, fontWeight: examType === val ? 800 : 600, color: examType === val ? N : "#888", lineHeight: 1.3, transition: "all 0.15s" }}>
-                  {label}{sub && <div style={{ fontSize: 8, color: "#aaa", marginTop: 1 }}>{sub}</div>}
+              {[["none", "시험 없음", "—"], ["exam1", "월간 모의고사", ""], ["exam2", "승반고사", "7·11월"]].map(([val, label, sub]) => (
+                <button key={val} onClick={() => setExamType(val)} style={{ padding: "11px 6px", borderRadius: 12, border: `1.5px solid ${examType === val ? BL : "#DCE3F0"}`, background: examType === val ? "linear-gradient(180deg,#FFFFFF,#E6EEFF)" : "linear-gradient(180deg,#FFFFFF,#F3F6FC)", boxShadow: examType === val ? "inset 0 1px 0 #fff, 0 2px 0 #B9CEFF, 0 6px 12px rgba(61,123,255,0.16)" : "inset 0 1px 0 #fff, 0 2px 0 #DCE3F0, 0 4px 8px rgba(40,60,120,0.06)", cursor: "pointer", fontSize: 13, fontWeight: examType === val ? 800 : 600, color: examType === val ? N : "#888", lineHeight: 1.3, transition: "all 0.15s" }}>
+                  {label}{sub && <div style={{ fontSize: 10.5, color: "#aaa", marginTop: 1 }}>{sub}</div>}
                 </button>
               ))}
             </div>
             {/* 월간 모의고사 선택 시 */}
             {exam1On && (
-              <div style={{ border: `1.5px solid ${G}`, borderRadius: 8, padding: 10, background: "#fffdf5" }}>
+              <div style={{ border: `1.5px solid ${BL}`, borderRadius: 8, padding: 10, background: "#F5F8FF" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: N }}>📊 월간 성취도 모의고사</span>
-                  <select value={exam1Grade} onChange={e => setExam1Grade(e.target.value)} style={{ background: exam1Grade === "A" ? "#e8f5e9" : exam1Grade === "B" ? "#e3f2fd" : exam1Grade === "C" ? "#fff8e1" : "#fce4ec", color: exam1Grade === "A" ? "#2e7d32" : exam1Grade === "B" ? "#1565c0" : exam1Grade === "C" ? "#f57f17" : "#c62828", padding: "5px 12px", borderRadius: 6, fontSize: 14, fontWeight: 900, cursor: "pointer", outline: "none", border: `1.5px solid ${G}`, fontFamily: "inherit" }}>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: N }}>월간 성취도 모의고사</span>
+                  <select value={exam1Grade} onChange={e => setExam1Grade(e.target.value)} style={{ background: exam1Grade === "A" ? "#e8f5e9" : exam1Grade === "B" ? "#e3f2fd" : exam1Grade === "C" ? "#fff8e1" : "#fce4ec", color: exam1Grade === "A" ? "#2e7d32" : exam1Grade === "B" ? "#1565c0" : exam1Grade === "C" ? "#f57f17" : "#c62828", padding: "5px 12px", borderRadius: 6, fontSize: 16, fontWeight: 900, cursor: "pointer", outline: "none", border: `1.5px solid ${BL}`, fontFamily: "inherit" }}>
                     {EXAM_GRS.map(g => <option key={g} value={g}>{g}등급</option>)}
                   </select>
                 </div>
-                <textarea value={exam1Fb} onChange={e => setExam1Fb(e.target.value)} placeholder="선생님 피드백 멘트 (예: 어법 파트 만점, 빈칸추론 보강 필요)&#10;→ AI가 이 멘트를 바탕으로 시험 코멘트를 따뜻하게 작성해요" style={{ ...inp, fontSize: 11, minHeight: 48, resize: "vertical", lineHeight: 1.5 }} />
+                <textarea value={exam1Fb} onChange={e => setExam1Fb(e.target.value)} placeholder="선생님 피드백 멘트 (예: 어법 파트 만점, 빈칸추론 보강 필요)&#10;→ AI가 이 멘트를 바탕으로 시험 코멘트를 따뜻하게 작성해요" style={{ ...inp, fontSize: 13, minHeight: 48, resize: "vertical", lineHeight: 1.5 }} />
                 {/* 추이 그래프 미리보기 (이전 기록 있을 때) */}
                 {name.trim() && getExamHistory(name).length > 0 && (
-                  <div style={{ marginTop: 8, background: "#fff", border: "1px solid #e0ddd5", borderRadius: 6, padding: "8px 10px" }}>
-                    <div style={{ fontSize: 9, color: G, fontWeight: 700, marginBottom: 4 }}>📈 {name.trim()} 모의고사 추이 (이번 등급 포함 시)</div>
-                    <div style={{ fontSize: 9, color: "#888" }}>
+                  <div style={{ marginTop: 8, background: "#fff", border: "1px solid #DCE3F0", borderRadius: 6, padding: "8px 10px" }}>
+                    <div style={{ fontSize: 11, color: BL, fontWeight: 700, marginBottom: 4 }}>{name.trim()} 모의고사 추이 (이번 등급 포함 시)</div>
+                    <div style={{ fontSize: 11, color: "#888" }}>
                       이전 {getExamHistory(name).length}회 기록 보유 — 리포트에 추이 그래프가 표시됩니다
                     </div>
                   </div>
@@ -1021,43 +1110,43 @@ export default function App() {
             )}
             {/* 승반고사 선택 시 */}
             {exam2On && (
-              <div style={{ border: `1.5px solid ${G}`, borderRadius: 8, padding: 10, background: "#fffdf5" }}>
+              <div style={{ border: `1.5px solid ${BL}`, borderRadius: 8, padding: 10, background: "#F5F8FF" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: N }}>🎯 승반고사</span>
-                  <select value={exam2Grade} onChange={e => setExam2Grade(e.target.value)} style={{ background: exam2Grade === "A" ? "#e8f5e9" : exam2Grade === "B" ? "#e3f2fd" : exam2Grade === "C" ? "#fff8e1" : "#fce4ec", color: exam2Grade === "A" ? "#2e7d32" : exam2Grade === "B" ? "#1565c0" : exam2Grade === "C" ? "#f57f17" : "#c62828", padding: "5px 12px", borderRadius: 6, fontSize: 14, fontWeight: 900, cursor: "pointer", outline: "none", border: `1.5px solid ${G}`, fontFamily: "inherit" }}>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: N }}>승반고사</span>
+                  <select value={exam2Grade} onChange={e => setExam2Grade(e.target.value)} style={{ background: exam2Grade === "A" ? "#e8f5e9" : exam2Grade === "B" ? "#e3f2fd" : exam2Grade === "C" ? "#fff8e1" : "#fce4ec", color: exam2Grade === "A" ? "#2e7d32" : exam2Grade === "B" ? "#1565c0" : exam2Grade === "C" ? "#f57f17" : "#c62828", padding: "5px 12px", borderRadius: 6, fontSize: 16, fontWeight: 900, cursor: "pointer", outline: "none", border: `1.5px solid ${BL}`, fontFamily: "inherit" }}>
                     {EXAM_GRS.map(g => <option key={g} value={g}>{g}등급</option>)}
                   </select>
                 </div>
-                <textarea value={exam2Fb} onChange={e => setExam2Fb(e.target.value)} placeholder="선생님 피드백 멘트 (예: 다음 레벨 진입 성공, 독해 속도 우수)&#10;→ AI가 이 멘트를 바탕으로 시험 코멘트를 따뜻하게 작성해요" style={{ ...inp, fontSize: 11, minHeight: 48, resize: "vertical", lineHeight: 1.5 }} />
+                <textarea value={exam2Fb} onChange={e => setExam2Fb(e.target.value)} placeholder="선생님 피드백 멘트 (예: 다음 레벨 진입 성공, 독해 속도 우수)&#10;→ AI가 이 멘트를 바탕으로 시험 코멘트를 따뜻하게 작성해요" style={{ ...inp, fontSize: 13, minHeight: 48, resize: "vertical", lineHeight: 1.5 }} />
               </div>
             )}
           </div>
           <div style={{ marginBottom: 16 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
-              <label style={{ fontSize: 11, fontWeight: 700, color: N }}>📸 결과물 사진 <span style={{ fontWeight: 400, color: "#aaa" }}>(선택, 최대 3장)</span></label>
-              <button onClick={() => fileRef.current.click()} style={{ fontSize: 10, color: G, background: "none", border: `1px solid ${G}`, borderRadius: 5, padding: "2px 7px", cursor: "pointer" }}>+ 추가</button>
+              <label style={{ fontSize: 13, fontWeight: 700, color: N }}><IcoI n="camera" c="#14B8A6" />결과물 사진 <span style={{ fontWeight: 400, color: "#aaa" }}>(선택, 최대 3장)</span></label>
+              <button onClick={() => fileRef.current.click()} style={{ ...BTN_CHIP }}>+ 추가</button>
             </div>
             <input ref={fileRef} type="file" accept="image/*" multiple style={{ display: "none" }} onChange={e => handleFiles(e.target.files)} />
             {photos.length > 0 ? (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 5 }}>
                 {photos.map((p, i) => (
-                  <div key={i} style={{ position: "relative", aspectRatio: "4/3", borderRadius: 6, overflow: "hidden", border: "1.5px solid #e0ddd5" }}>
-                    <img src={p.url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                    <button onClick={() => setPhotos(ps => ps.filter((_, j) => j !== i))} style={{ position: "absolute", top: 3, right: 3, background: "rgba(0,0,0,0.6)", border: "none", borderRadius: "50%", width: 18, height: 18, color: "#fff", fontSize: 10, cursor: "pointer" }}>✕</button>
+                  <div key={i} style={{ position: "relative", aspectRatio: "4/3", borderRadius: 6, overflow: "hidden", border: "1.5px solid #DCE3F0" }}>
+                    <img src={p.url} alt="" style={{ width: "100%", boxSizing: "border-box", height: "100%", objectFit: "cover" }} />
+                    <button onClick={() => setPhotos(ps => ps.filter((_, j) => j !== i))} style={{ position: "absolute", top: 3, right: 3, background: "rgba(0,0,0,0.6)", border: "none", borderRadius: "50%", width: 18, height: 18, color: "#fff", fontSize: 12, cursor: "pointer" }}>✕</button>
                   </div>
                 ))}
                 {photos.length < 3 && <div onClick={() => fileRef.current.click()} style={{ aspectRatio: "4/3", borderRadius: 6, border: "2px dashed #ddd", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "#ccc", fontSize: 22 }}>+</div>}
               </div>
             ) : (
-              <div onClick={() => fileRef.current.click()} style={{ border: "2px dashed #e0ddd5", borderRadius: 8, padding: 16, textAlign: "center", cursor: "pointer", color: "#ccc", background: "#fafaf8" }}>
-                <div style={{ fontSize: 24, marginBottom: 3 }}>📷</div>
-                <div style={{ fontSize: 11 }}>시험지, 과제물 사진을 업로드하면 AI가 분석합니다</div>
+              <div onClick={() => fileRef.current.click()} style={{ border: "2px dashed #C9D3E6", borderRadius: 12, padding: 20, textAlign: "center", cursor: "pointer", color: "#7A86A0", background: "#F7F9FC" }}>
+                <div style={{ fontSize: 24, marginBottom: 3 }}><Ico n="camera" c="#9AA6BF" s={30} /></div>
+                <div style={{ fontSize: 13 }}>시험지, 과제물 사진을 업로드하면 AI가 분석합니다</div>
               </div>
             )}
           </div>
-          {err && <div style={{ background: "#fff0f0", border: "1px solid #fcc", borderRadius: 7, padding: "8px 11px", color: "#c00", fontSize: 11, marginBottom: 10, whiteSpace: "pre-wrap", wordBreak: "break-all" }}>⚠️ {err}</div>}
-          <button onClick={doGen} disabled={isG} style={{ width: "100%", padding: 15, background: isG ? "#aaa" : `linear-gradient(145deg, #d4b75e, #b8983f)`, color: "#fff", border: isG ? "2px solid #999" : "2px solid #e8d178", borderRadius: 12, fontSize: 14, fontWeight: 900, cursor: isG ? "not-allowed" : "pointer", boxShadow: isG ? "none" : `0 5px 14px rgba(0,0,0,0.25), inset 0 1px 2px rgba(255,255,255,0.6)`, textShadow: isG ? "none" : "0 1px 2px rgba(120,90,30,0.5)", transition: "all 0.12s" }} onMouseDown={e => { if (!isG) e.currentTarget.style.transform = "translateY(2px)"; }} onMouseUp={e => e.currentTarget.style.transform = "translateY(0)"} onMouseLeave={e => e.currentTarget.style.transform = "translateY(0)"}>
-            {isG ? `⏳ AI 분석 중... ${genSec}초 경과 (보통 30초~1분)` : "✨ 월말 리포트 생성하기 →"}
+          {err && <div style={{ background: "#fff0f0", border: "1px solid #fcc", borderRadius: 7, padding: "8px 11px", color: "#c00", fontSize: 13, marginBottom: 10, whiteSpace: "pre-wrap", wordBreak: "break-all" }}><IcoI n="alert" c="#E5352B" />{err}</div>}
+          <button onClick={doGen} disabled={isG} style={{ width: "100%", boxSizing: "border-box", padding: 15, background: isG ? "#B8C0D4" : BTN_MAIN.background, color: "#fff", border: "none", borderRadius: 14, fontSize: 17, fontWeight: 800, cursor: isG ? "not-allowed" : "pointer", boxShadow: isG ? "none" : BTN_MAIN.boxShadow, textShadow: isG ? "none" : BTN_MAIN.textShadow, transition: "all 0.12s" }} onMouseDown={e => { if (!isG) e.currentTarget.style.transform = "translateY(2px)"; }} onMouseUp={e => e.currentTarget.style.transform = "translateY(0)"} onMouseLeave={e => e.currentTarget.style.transform = "translateY(0)"}>
+            {isG ? `AI 분석 중... ${genSec}초 경과 (보통 30초~1분)` : "월말 리포트 생성하기 →"}
           </button>
           <button onClick={async () => {
             try {
@@ -1071,8 +1160,8 @@ export default function App() {
             } catch (e) {
               alert("🔬 API 진단 실패\n\n에러: " + e.message);
             }
-          }} style={{ width: "100%", padding: 8, background: "#fff8e7", color: "#a07c2a", border: `1px solid ${G}`, borderRadius: 8, fontSize: 11, fontWeight: 700, cursor: "pointer", marginTop: 6 }}>
-            🔬 API 진단 (디버깅용)
+          }} style={{ width: "100%", boxSizing: "border-box", padding: 9, background: "#F7F9FC", color: "#7A86A0", border: "1px solid #DCE3F0", borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: "pointer", marginTop: 6 }}>
+            API 진단 (디버깅용)
           </button>
           {name.trim() && (getCmtHistory(name).length > 0 || getExamHistory(name).length > 0) && (
             <button onClick={() => {
@@ -1090,8 +1179,8 @@ export default function App() {
                   setName(name); // 리렌더 트리거
                 } catch { alert("삭제 실패"); }
               }
-            }} style={{ width: "100%", padding: 6, background: "#fff", color: "#888", border: "1px solid #ddd", borderRadius: 8, fontSize: 10, cursor: "pointer", marginTop: 6 }}>
-              🗑️ {name.trim()} 학생 이력 초기화 (코멘트·모의고사 추이)
+            }} style={{ width: "100%", boxSizing: "border-box", ...BTN_SUB, padding: 9, borderRadius: 11, color: "#7A86A0", fontSize: 12.5, fontWeight: 600, marginTop: 8 }}>
+              <IcoI n="trash" c="#7A86A0" s={14} />{name.trim()} 학생 이력 초기화 (코멘트·모의고사 추이)
             </button>
           )}
         </div>
@@ -1113,223 +1202,231 @@ export default function App() {
     const { avg, grade: overall } = calcOverall(d);
 
     return (
-      <div style={{ fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif", background: "#f0ede5", minHeight: "100vh", padding: "12px 0 32px" }}>
-        <div style={{ maxWidth: 720, margin: "0 auto 6px", display: "flex", gap: 5, padding: "0 8px", flexWrap: "wrap", alignItems: "center" }}>
-          <button onClick={() => { setName(""); setAtt("A+"); setHw("A+"); setCg(cats.map(() => "A")); setPhotos([]); setReportPhotos([]); setProgOverride({}); setEditIdx(-1); setCmtKeywords(""); setExamType("none"); setExam1Grade("A"); setExam1Fb(""); setExam2Grade("A"); setExam2Fb(""); setExam1CmtEdit(""); setExam2CmtEdit(""); setShowCmtHistory(false); setStep("form"); }} style={{ padding: "6px 12px", background: "#fff", border: "1.5px solid #ccc", borderRadius: 7, fontSize: 11, cursor: "pointer" }}>← 다음 학생</button>
-          <button onClick={() => setStep("setup")} style={{ padding: "6px 12px", background: "#fff", border: `1.5px solid ${G}`, borderRadius: 7, fontSize: 11, color: G, cursor: "pointer" }}>반 정보 수정</button>
-          <button onClick={doPrint} style={{ padding: "6px 12px", background: N, border: "none", borderRadius: 7, fontSize: 11, color: "#fff", fontWeight: 700, cursor: "pointer" }}>🖨️ HTML 저장 후 인쇄</button>
-          <button onClick={() => doJpg("png", 3)} style={{ padding: "6px 12px", background: "#1565c0", border: "none", borderRadius: 7, fontSize: 11, color: "#fff", fontWeight: 700, cursor: "pointer" }}>🖼️ PNG 다운로드 (선명함)</button>
-          <button onClick={() => doJpg("jpeg", 3)} style={{ padding: "6px 12px", background: "#2e7d32", border: "none", borderRadius: 7, fontSize: 11, color: "#fff", fontWeight: 700, cursor: "pointer" }}>📷 JPG 다운로드</button>
-          <button onClick={doShare} style={{ padding: "6px 12px", background: G, border: "none", borderRadius: 7, fontSize: 11, color: "#fff", fontWeight: 700, cursor: "pointer" }}>📋 텍스트 복사</button>
-          <button onClick={() => { if (window.confirm("같은 입력으로 AI 분석을 다시 실행할까요?\n(현재 리포트에서 직접 수정한 내용은 사라집니다)")) doGen(); }} style={{ padding: "6px 12px", background: "#fff", border: `1.5px solid ${WINE}`, borderRadius: 7, fontSize: 11, color: WINE, fontWeight: 700, cursor: "pointer" }}>🔁 AI 다시 생성</button>
+      <div style={{ fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif", background: "#EEF2F9", minHeight: "100vh", padding: "16px 0 36px" }}>
+        <div style={{ maxWidth: 720, margin: "0 auto 10px", display: "flex", gap: 8, padding: "0 8px", flexWrap: "wrap", alignItems: "center" }}>
+          <button onClick={() => { setName(""); setAtt("A+"); setHw("A+"); setCg(cats.map(() => "A")); setPhotos([]); setReportPhotos([]); setProgOverride({}); setEditIdx(-1); setCmtKeywords(""); setExamType("none"); setExam1Grade("A"); setExam1Fb(""); setExam2Grade("A"); setExam2Fb(""); setExam1CmtEdit(""); setExam2CmtEdit(""); setShowCmtHistory(false); setStep("form"); }} style={{ padding: "9px 15px", background: "#fff", color: "#3A4660", fontWeight: 700, border: "1.5px solid #D5DCEA", boxShadow: "inset 0 1px 0 #fff, 0 2px 0 #D5DCEA, 0 5px 10px rgba(40,60,120,0.10)", borderRadius: 11, fontSize: 13.5, cursor: "pointer" }}>← 다음 학생</button>
+          <button onClick={() => setStep("setup")} style={{ padding: "9px 15px", background: "#fff", border: "1.5px solid #B9CEFF", borderRadius: 11, fontSize: 13.5, fontWeight: 700, color: "#2F66E0", boxShadow: "inset 0 1px 0 #fff, 0 2px 0 #D5DCEA, 0 5px 10px rgba(40,60,120,0.10)", cursor: "pointer" }}>반 정보 수정</button>
+          <button onClick={doPrint} style={{ padding: "9px 15px", background: "linear-gradient(145deg, #4F8BFF, #3567E8)", boxShadow: "0 2px 0 #2A55C4, 0 8px 16px rgba(61,123,255,0.30), inset 0 1px 1px rgba(255,255,255,0.35)", border: "none", borderRadius: 11, fontSize: 13.5, color: "#fff", fontWeight: 700, cursor: "pointer" }}><IcoI n="print" c="#fff" />HTML 저장 후 인쇄</button>
+          <button onClick={() => doJpg("png", 3)} style={{ padding: "9px 15px", background: "linear-gradient(145deg, #A873FF, #8448F0)", boxShadow: "0 2px 0 #6B36CF, 0 8px 16px rgba(155,92,255,0.30), inset 0 1px 1px rgba(255,255,255,0.35)", border: "none", borderRadius: 11, fontSize: 13.5, color: "#fff", fontWeight: 700, cursor: "pointer" }}><IcoI n="photo" c="#fff" />PNG 다운로드 (선명함)</button>
+          <button onClick={() => doJpg("jpeg", 3)} style={{ padding: "9px 15px", background: "linear-gradient(145deg, #22C7B5, #0FA394)", boxShadow: "0 2px 0 #0B8377, 0 8px 16px rgba(20,184,166,0.30), inset 0 1px 1px rgba(255,255,255,0.35)", border: "none", borderRadius: 11, fontSize: 13.5, color: "#fff", fontWeight: 700, cursor: "pointer" }}><IcoI n="camera" c="#fff" />JPG 다운로드</button>
+          <button onClick={doShare} style={{ padding: "9px 15px", background: "linear-gradient(145deg, #F56BA8, #E24389)", boxShadow: "0 2px 0 #C03272, 0 8px 16px rgba(240,85,154,0.30), inset 0 1px 1px rgba(255,255,255,0.35)", border: "none", borderRadius: 11, fontSize: 13.5, color: "#fff", fontWeight: 700, cursor: "pointer" }}><IcoI n="copy" c="#fff" />텍스트 복사</button>
+          <button onClick={() => { if (window.confirm("같은 입력으로 AI 분석을 다시 실행할까요?\n(현재 리포트에서 직접 수정한 내용은 사라집니다)")) doGen(); }} style={{ padding: "9px 15px", background: "#fff", border: "1.5px solid #D5DCEA", borderRadius: 11, fontSize: 13.5, color: "#3A4660", boxShadow: "inset 0 1px 0 #fff, 0 2px 0 #D5DCEA, 0 5px 10px rgba(40,60,120,0.10)", fontWeight: 700, cursor: "pointer" }}><IcoI n="refresh" c="#3A4660" />AI 다시 생성</button>
         </div>
-        <div style={{ maxWidth: 720, margin: "0 auto 5px", padding: "0 8px" }}>
-          <div style={{ background: "#f0f6ff", border: "1px solid #c5d8f5", borderRadius: 6, padding: "6px 11px", fontSize: 11, color: "#4060a0" }}>
-            💡 <b>인쇄:</b> HTML 저장 → 파일 열기 → 인쇄창 자동 → PDF 또는 프린터 출력
+        <div style={{ maxWidth: 720, margin: "0 auto 10px", padding: "0 8px" }}>
+          <div style={{ background: "#EEF4FF", border: "1px solid #CFDDFB", borderRadius: 11, padding: "9px 14px", fontSize: 13, color: "#3A5AA8" }}>
+            <b>인쇄:</b> HTML 저장 → 파일 열기 → 인쇄창 자동 → PDF 또는 프린터 출력
           </div>
         </div>
-        <div id="report-capture" style={{ maxWidth: 720, margin: "0 auto", background: "#fff", boxShadow: "0 3px 18px rgba(0,0,0,0.1)", borderRadius: 4, overflow: "hidden" }}>
-          <div style={{ background: `linear-gradient(135deg, #2e1a70, #1e3460 55%, #34528a)`, padding: "18px 22px 16px", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center" }}>
-            <div style={{ background: "#f5f0e6", borderRadius: 14, padding: "8px 13px", display: "inline-block", boxShadow: `0 8px 20px rgba(46,26,112,0.45), inset 0 1px 3px rgba(255,252,245,0.6)`, border: `1.5px solid ${G}` }}>
-              <img src={LOGO_SRC} width={140} style={{ objectFit: "contain", display: "block" }} />
+        <div id="report-capture" style={{ maxWidth: 720, margin: "0 auto", background: "#F5F7FC", border: "1px solid #E1E6F2", boxShadow: "0 12px 34px rgba(30,45,90,0.14)", borderRadius: 24, overflow: "hidden", fontFamily: UI_FONT, color: "#1A2030" }}>
+          <div style={{ padding: "24px 28px 26px", color: "#fff", backgroundColor: "#4450E0", backgroundImage: "radial-gradient(circle at 96% 0%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 44%), linear-gradient(125deg, #2C5CE6 0%, #4F4FE3 55%, #7F52EC 100%)" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+              <div style={{ background: "#f5f0e6", borderRadius: 14, padding: "8px 12px", boxShadow: "0 8px 20px rgba(20,20,90,0.32)" }}>
+                <img src={LOGO_SRC} height={52} style={{ display: "block" }} />
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <div style={{ fontSize: 12.5, letterSpacing: "0.28em", fontWeight: 700 }}>WHARTON ENGLISH SCHOOL</div>
+                <div style={{ fontSize: 10.5, letterSpacing: "0.26em", color: "rgba(255,255,255,0.78)", marginTop: 6 }}>MONTHLY PROGRESS REPORT</div>
+              </div>
             </div>
-            <div style={{ marginTop: 9, fontSize: 9, letterSpacing: 5, color: "#e8d9a8", fontWeight: 600 }}>WHARTON ENGLISH SCHOOL</div>
-            <div style={{ fontSize: 8, letterSpacing: 4, color: "#c4a84f", marginTop: 2 }}>MONTHLY PROGRESS REPORT</div>
+            <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginTop: 26 }}>
+              <div>
+                <div style={{ fontSize: 10.5, letterSpacing: "0.2em", fontWeight: 700, color: "rgba(255,255,255,0.78)" }}>NAME</div>
+                <div style={{ fontSize: 40, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.15, marginTop: 3 }}>{d.name}</div>
+              </div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {[["CLASS", d.cls], ["TEACHER", d.tchr], ["MONTH", d.month]].map(([k, v]) => (
+                  <div key={k} style={{ background: "rgba(255,255,255,0.17)", border: "1px solid rgba(255,255,255,0.34)", borderRadius: 14, padding: "9px 15px 10px", minWidth: 78 }}>
+                    <div style={{ fontSize: 9.5, letterSpacing: "0.18em", fontWeight: 700, color: "rgba(255,255,255,0.78)" }}>{k}</div>
+                    <div style={{ fontSize: 16, fontWeight: 700, marginTop: 3, lineHeight: 1.25 }}>{v}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
-          <div style={{ display: "flex" }}>
-            <div style={{ background: `linear-gradient(180deg,${N},#1a3060)`, writingMode: "vertical-rl", transform: "rotate(180deg)", padding: "12px 8px", fontSize: 9, letterSpacing: 4, color: "#c8b97a", fontWeight: 700, minWidth: 30 }}>REPORT CARD</div>
-            <div style={{ flex: 1, padding: "12px 16px" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", background: `linear-gradient(135deg,${N},#1a3060)`, borderRadius: 5, marginBottom: 9, overflow: "hidden" }}>
-                {[["Name", d.name], ["Class", d.cls], ["Teacher", d.tchr], ["Month", d.month]].map(([k, v]) => (
-                  <div key={k} style={{ padding: "7px 11px", borderRight: "1px solid #2a4070" }}>
-                    <div style={{ fontSize: 8, color: G, letterSpacing: 1 }}>{k}</div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: "#fff", marginTop: 1 }}>{v}</div>
+          <div style={{ padding: "20px 20px 18px" }}>
+            <RSec k="blue" n="book" t="학습진도평가">
+              {d.cats.map((c, i) => (
+                <div key={i} style={{ display: "grid", gridTemplateColumns: "136px 1fr 54px", gap: 14, alignItems: "center", padding: "13px 18px", borderBottom: i < d.cats.length - 1 ? "1px solid #EEF1F6" : "none" }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: RT[i % 4][0], background: RT[i % 4][1], borderRadius: 9, padding: "7px 8px", textAlign: "center", lineHeight: 1.35 }}>{c.cat}</div>
+                  <div style={{ fontSize: 14, color: "#2A3244", lineHeight: 1.65 }}>{c.cont}</div>
+                  <div style={{ ...RGB, justifySelf: "end", background: tnBg(c.grade || "A"), color: tnFg(c.grade || "A"), border: `1px solid ${tnBd(c.grade || "A")}` }}>{c.grade || "A"}</div>
+                </div>
+              ))}
+            </RSec>
+            <RSec k="mint" n="search" t="학습 분석 리포트" hint="내용을 눌러 고칠 수 있어요 · 등급도 눌러서 바꿀 수 있어요">
+              {(analEdit.length ? analEdit : d.anal).map((it, i) => (
+                <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 54px", gap: 14, alignItems: "center", padding: "14px 18px 12px", borderBottom: i < (analEdit.length || d.anal.length) - 1 ? "1px solid #EEF1F6" : "none" }}>
+                  <div>
+                    <div style={{ marginBottom: 7 }}><span style={{ display: "inline-block", fontSize: 12.5, fontWeight: 700, color: RT[i % 4][0], background: RT[i % 4][1], borderRadius: 999, padding: "4px 12px", lineHeight: 1.35 }}>{it.label}</span></div>
+                    <textarea value={it.detail} onChange={e => setAnalEdit(prev => { const next = (prev.length ? [...prev] : d.anal.map(a => ({ ...a }))); next[i] = { ...next[i], detail: e.target.value }; return next; })} style={{ ...RTA, fontSize: 14, lineHeight: 1.7, color: "#2A3244", resize: "vertical", minHeight: 50 }} />
                   </div>
-                ))}
-              </div>
-              <SH t="학습진도평가" e="📚" c={TEAL} />
-              <div style={{ border: "1px solid #ddd", borderTop: "none", borderRadius: "0 0 6px 6px", overflow: "hidden", marginBottom: 9 }}>
-                {d.cats.map((c, i) => (
-                  <div key={i} style={{ display: "grid", gridTemplateColumns: "110px 1fr 48px", borderBottom: i < d.cats.length - 1 ? "1px solid #eee" : "none", background: i % 2 === 0 ? "#fff" : "#fafbff" }}>
-                    <div style={{ padding: "7px 10px", fontSize: 10, fontWeight: 700, color: N, borderRight: `2px solid ${TEAL}`, display: "flex", alignItems: "center" }}>[{c.cat}]</div>
-                    <div style={{ padding: "7px 10px", fontSize: 11, color: "#1a1a1a", lineHeight: 1.6, fontWeight: 500 }}>{c.cont}</div>
-                    <div style={{ ...gst(c.grade || "A"), display: "flex", alignItems: "center", justifyContent: "center", borderLeft: "1px solid #eee" }}><span style={{ fontSize: 12, fontWeight: 900 }}>{c.grade || "A"}</span></div>
+                  <div style={{ position: "relative", justifySelf: "end" }}>
+                    <div style={{ ...RGB, background: tnBg(it.grade), color: tnFg(it.grade), border: `1px solid ${tnBd(it.grade)}` }}>{it.grade}</div>
+                    <select
+                      data-no-capture="true"
+                      value={it.grade}
+                      onChange={e => setAnalEdit(prev => {
+                        const next = (prev.length ? [...prev] : d.anal.map(a => ({ ...a })));
+                        next[i] = { ...next[i], grade: e.target.value };
+                        return next;
+                      })}
+                      style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", opacity: 0, cursor: "pointer", fontFamily: "inherit", fontSize: 15 }}
+                      title="등급 수정"
+                    >
+                      {GRS.map(g => <option key={g} value={g}>{g}</option>)}
+                    </select>
                   </div>
-                ))}
-              </div>
-              <SH t="학습 분석 리포트" e="🔍" c={MUSTARD} />
-              <div data-no-capture="true" style={{ display: "flex", justifyContent: "flex-end", marginTop: -2, marginBottom: 2 }}>
-                <span style={{ fontSize: 9, color: "#888" }}>✏️ 내용 클릭하여 수정 · 등급도 변경 가능</span>
-              </div>
-              <div style={{ border: "1px solid #ddd", borderTop: "none", borderRadius: "0 0 6px 6px", overflow: "hidden", marginBottom: 9 }}>
-                {(analEdit.length ? analEdit : d.anal).map((it, i) => (
-                  <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 42px", borderBottom: i < (analEdit.length || d.anal.length) - 1 ? "1px solid #eee" : "none", background: i % 2 === 0 ? "#fff" : "#fafbff" }}>
-                    <div style={{ padding: "8px 11px", borderLeft: `3px solid ${analColor(i)}` }}>
-                      <div style={{ fontSize: 9.5, color: analColor(i), fontWeight: 800, marginBottom: 3, letterSpacing: 0.3 }}>{it.label}</div>
-                      <textarea value={it.detail} onChange={e => setAnalEdit(prev => { const next = (prev.length ? [...prev] : d.anal.map(a => ({ ...a }))); next[i] = { ...next[i], detail: e.target.value }; return next; })} style={{ width: "100%", fontSize: 11, color: "#1a1a1a", lineHeight: 1.5, fontFamily: "'Malgun Gothic',sans-serif", border: "none", outline: "none", resize: "vertical", background: "transparent", minHeight: 44, padding: 0, boxSizing: "border-box", fontWeight: 500 }} />
+                </div>
+              ))}
+            </RSec>
+            {(d.exam1On || d.exam2On) && (
+              <RSec k="pink" n="doc" t="시험 결과">
+                {d.exam1On && (
+                  <div style={{ padding: "16px 18px", borderBottom: d.exam2On ? "1px solid #EEF1F6" : "none" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                      <b style={{ fontSize: 15.5, fontWeight: 800 }}>월간 성취도 모의고사</b>
+                      <span style={{ fontSize: 14, fontWeight: 800, padding: "4px 15px", borderRadius: 999, background: tnBg(d.exam1Grade), color: tnFg(d.exam1Grade), border: `1px solid ${tnBd(d.exam1Grade)}` }}>{d.exam1Grade}등급</span>
                     </div>
-                    <div style={{ background: N, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 2px" }}>
-                      <select
-                        value={it.grade}
-                        onChange={e => setAnalEdit(prev => {
-                          const next = (prev.length ? [...prev] : d.anal.map(a => ({ ...a })));
-                          next[i] = { ...next[i], grade: e.target.value };
-                          return next;
-                        })}
-                        style={{ background: "transparent", color: "#fff", fontWeight: 900, fontSize: 12, border: "none", outline: "none", cursor: "pointer", textAlign: "center", textAlignLast: "center", width: "100%", appearance: "none", WebkitAppearance: "none", MozAppearance: "none", fontFamily: "inherit", padding: "4px 0" }}
-                        title="등급 수정"
-                      >
-                        {GRS.map(g => <option key={g} value={g} style={{ background: "#fff", color: "#000" }}>{g}</option>)}
-                      </select>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              {(d.exam1On || d.exam2On) && (() => {
-                const examGcol = g => g === "A" ? "#2e7d32" : g === "B" ? "#1565c0" : g === "C" ? "#f57f17" : "#c62828";
-                const examGbg = g => g === "A" ? "#e8f5e9" : g === "B" ? "#e3f2fd" : g === "C" ? "#fff8e1" : "#fce4ec";
-                return (
-                  <div style={{ marginBottom: 9 }}>
-                    <div style={{ background: `linear-gradient(135deg, ${G}, #b8983f)`, padding: "8px 14px", borderRadius: "6px 6px 0 0" }}>
-                      <span style={{ color: "#fff", fontSize: 11, fontWeight: 800, letterSpacing: 1 }}>📝 시험 결과</span>
-                    </div>
-                    <div style={{ border: `1.5px solid ${G}`, borderTop: "none", borderRadius: "0 0 6px 6px", overflow: "hidden" }}>
-                      {d.exam1On && (
-                        <div style={{ borderBottom: d.exam2On ? "1px solid #eee" : "none", padding: "12px 14px", background: "linear-gradient(135deg, #fffdf2, #fff8e3)", borderLeft: `4px solid ${G}` }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                            <span style={{ fontSize: 12.5, fontWeight: 900, color: N }}>📊 월간 성취도 모의고사</span>
-                            <span style={{ background: examGbg(d.exam1Grade), color: examGcol(d.exam1Grade), fontWeight: 900, fontSize: 14, padding: "3px 14px", borderRadius: 5, border: `1.5px solid ${examGcol(d.exam1Grade)}`, boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>{d.exam1Grade}등급</span>
-                          </div>
-                          {(exam1CmtEdit || d.exam1Comment) && (
-                            <textarea value={exam1CmtEdit} onChange={e => setExam1CmtEdit(e.target.value)} style={{ width: "100%", fontSize: 11, lineHeight: 1.6, color: "#1a1a1a", fontFamily: "'Malgun Gothic',sans-serif", border: "none", outline: "none", resize: "vertical", background: "transparent", minHeight: 40, padding: 0, boxSizing: "border-box", fontWeight: 600 }} />
-                          )}
-                          {/* 추이 그래프 (2회 이상 기록 시) */}
-                          {d.examTrend && d.examTrend.length >= 2 && (() => {
-                            const trend = d.examTrend.slice(-8); // 최근 8회
-                            const W = 460, H = 130, padL = 30, padR = 14, padT = 14, padB = 26;
-                            const plotW = W - padL - padR, plotH = H - padT - padB;
-                            const n = trend.length;
-                            const xAt = i => padL + (n === 1 ? plotW / 2 : (plotW * i / (n - 1)));
-                            const yAt = g => padT + plotH - ((examG2n(g) - 1) / 4) * plotH; // A=5(위) ~ E=1(아래)
-                            const linePts = trend.map((t, i) => `${xAt(i)},${yAt(t.grade)}`).join(" ");
-                            const gColor = g => g === "A" ? "#2e7d32" : g === "B" ? "#1565c0" : g === "C" ? "#f57f17" : g === "D" ? "#e65100" : "#c62828";
-                            return (
-                              <div style={{ marginTop: 10, background: "#fafbff", border: "1px solid #e0ddd5", borderRadius: 6, padding: "8px 10px" }}>
-                                <div style={{ fontSize: 9, color: G, fontWeight: 700, marginBottom: 4 }}>📈 월간 모의고사 성적 추이 (최근 {trend.length}회)</div>
-                                <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
-                                  {/* y축 등급 라벨 + 가로 그리드 */}
-                                  {["A", "B", "C", "D", "E"].map(g => {
-                                    const y = yAt(g);
-                                    return (
-                                      <g key={g}>
-                                        <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#e8e8e8" strokeWidth="1" />
-                                        <text x={padL - 6} y={y + 3} textAnchor="end" fontSize="9" fill="#999" fontFamily="Malgun Gothic,sans-serif">{g}</text>
-                                      </g>
-                                    );
-                                  })}
-                                  {/* 추이 선 */}
-                                  <polyline points={linePts} fill="none" stroke={G} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-                                  {/* 데이터 점 + 등급 라벨 + 월 라벨 */}
-                                  {trend.map((t, i) => (
-                                    <g key={i}>
-                                      <circle cx={xAt(i)} cy={yAt(t.grade)} r="4" fill={gColor(t.grade)} stroke="#fff" strokeWidth="1.5" />
-                                      <text x={xAt(i)} y={yAt(t.grade) - 8} textAnchor="middle" fontSize="9" fontWeight="700" fill={gColor(t.grade)} fontFamily="Malgun Gothic,sans-serif">{t.grade}</text>
-                                      <text x={xAt(i)} y={H - 8} textAnchor="middle" fontSize="8" fill="#888" fontFamily="Malgun Gothic,sans-serif">{t.month.replace(/^\d+년\s*/, "")}</text>
-                                    </g>
-                                  ))}
-                                </svg>
-                              </div>
-                            );
-                          })()}
+                    {(exam1CmtEdit || d.exam1Comment) && (
+                      <textarea value={exam1CmtEdit} onChange={e => setExam1CmtEdit(e.target.value)} style={{ ...RTA, fontSize: 14, lineHeight: 1.7, color: "#2A3244", resize: "vertical", minHeight: 46, marginTop: 9 }} />
+                    )}
+                    {/* 추이 그래프 (2회 이상 기록 시) */}
+                    {d.examTrend && d.examTrend.length >= 2 && (() => {
+                      const trend = d.examTrend.slice(-8); // 최근 8회
+                      const W = 600, H = 178, padL = 34, padR = 22, padT = 26, padB = 30;
+                      const plotW = W - padL - padR, plotH = H - padT - padB;
+                      const n = trend.length;
+                      const xAt = i => padL + 22 + (n === 1 ? (plotW - 22) / 2 : ((plotW - 22) * i / (n - 1)));
+                      const yAt = g => padT + plotH - ((examG2n(g) - 1) / 4) * plotH; // A=5(위) ~ E=1(아래)
+                      const linePts = trend.map((t, i) => `${xAt(i)},${yAt(t.grade)}`).join(" ");
+                      const base = padT + plotH;
+                      return (
+                        <div style={{ marginTop: 12, background: "#F8FAFE", border: "1px solid #E6ECF7", borderRadius: 14, padding: "13px 14px 6px" }}>
+                          <div style={{ fontSize: 12, fontWeight: 700, color: "#6B7690", marginBottom: 4 }}>월간 모의고사 성적 추이 (최근 {trend.length}회)</div>
+                          <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
+                            <defs>
+                              <linearGradient id="wrArea" gradientUnits="userSpaceOnUse" x1="0" y1={padT} x2="0" y2={base}>
+                                <stop offset="0" stopColor="#5B6CF5" stopOpacity="0.24" />
+                                <stop offset="1" stopColor="#5B6CF5" stopOpacity="0" />
+                              </linearGradient>
+                              <linearGradient id="wrLine" gradientUnits="userSpaceOnUse" x1={padL} y1="0" x2={W - padR} y2="0">
+                                <stop offset="0" stopColor="#3D7BFF" />
+                                <stop offset="1" stopColor="#9B5CFF" />
+                              </linearGradient>
+                            </defs>
+                            {["A", "B", "C", "D", "E"].map(g => {
+                              const y = yAt(g);
+                              return (
+                                <g key={g}>
+                                  <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#E4E9F3" strokeWidth="1" strokeDasharray={g === "E" ? "0" : "3 4"} />
+                                  <text x={padL - 10} y={y + 4} textAnchor="end" fontSize="12" fontWeight="600" fill="#8A93A8">{g}</text>
+                                </g>
+                              );
+                            })}
+                            <polygon points={`${linePts} ${xAt(n - 1)},${base} ${xAt(0)},${base}`} fill="url(#wrArea)" />
+                            <polyline points={linePts} fill="none" stroke="url(#wrLine)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+                            {trend.map((t, i) => {
+                              const last = i === n - 1;
+                              return (
+                                <g key={i}>
+                                  {last && <circle cx={xAt(i)} cy={yAt(t.grade)} r="10" fill="#9B5CFF" opacity="0.18" />}
+                                  <circle cx={xAt(i)} cy={yAt(t.grade)} r={last ? 6 : 4.5} fill={last ? "#9B5CFF" : "#fff"} stroke={last ? "#fff" : "#5B6CF5"} strokeWidth="2.2" />
+                                  <text x={xAt(i)} y={yAt(t.grade) - 12} textAnchor="middle" fontSize={last ? 14 : 12.5} fontWeight="700" fill={last ? "#1A2030" : "#6B7690"}>{t.grade}</text>
+                                  <text x={xAt(i)} y={H - 8} textAnchor="middle" fontSize="12" fontWeight={last ? 700 : 500} fill={last ? "#1A2030" : "#8A93A8"}>{t.month.replace(/^\d+년\s*/, "")}</text>
+                                </g>
+                              );
+                            })}
+                          </svg>
                         </div>
-                      )}
-                      {d.exam2On && (
-                        <div style={{ padding: "12px 14px", background: "linear-gradient(135deg, #fffdf2, #fff8e3)", borderLeft: `4px solid ${G}` }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                            <span style={{ fontSize: 12.5, fontWeight: 900, color: N }}>🎯 승반고사</span>
-                            <span style={{ background: examGbg(d.exam2Grade), color: examGcol(d.exam2Grade), fontWeight: 900, fontSize: 14, padding: "3px 14px", borderRadius: 5, border: `1.5px solid ${examGcol(d.exam2Grade)}`, boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>{d.exam2Grade}등급</span>
-                          </div>
-                          {(exam2CmtEdit || d.exam2Comment) && (
-                            <textarea value={exam2CmtEdit} onChange={e => setExam2CmtEdit(e.target.value)} style={{ width: "100%", fontSize: 11, lineHeight: 1.6, color: "#1a1a1a", fontFamily: "'Malgun Gothic',sans-serif", border: "none", outline: "none", resize: "vertical", background: "transparent", minHeight: 40, padding: 0, boxSizing: "border-box", fontWeight: 600 }} />
-                          )}
-                        </div>
-                      )}
-                    </div>
+                      );
+                    })()}
                   </div>
-                );
-              })()}
-              <div style={{ background: "#eef1f8", border: "1px solid #c8d4ea", borderRadius: 7, padding: "10px 14px", marginBottom: 9 }}>
-                <div style={{ fontSize: 9, color: N, fontWeight: 700, marginBottom: 8 }}>📊 학습 성취도</div>
-                <div style={{ display: "flex", gap: 18, alignItems: "stretch" }}>
-                  <svg viewBox="0 0 200 200" width="130" style={{ display: "block", flexShrink: 0 }}>
-                    {[60, 45, 30, 15].map(r => <polygon key={r} points={polyPoints(r)} fill="none" stroke="#c8d4ea" strokeWidth="1" />)}
-                    <polygon points={polyPoints(60 * avg)} fill="rgba(196,168,79,0.22)" stroke={G} strokeWidth="2" />
-                    {[["종합", 100, 22], ["참여", 175, 82], ["성취", 148, 168], ["과제", 52, 168], ["태도", 25, 82]].map(([l, x, y]) => (
-                      <text key={l} x={x} y={y} textAnchor="middle" fontSize="11" fill={N} fontFamily="Malgun Gothic,sans-serif">{l}</text>
+                )}
+                {d.exam2On && (
+                  <div style={{ padding: "16px 18px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                      <b style={{ fontSize: 15.5, fontWeight: 800 }}>승반고사</b>
+                      <span style={{ fontSize: 14, fontWeight: 800, padding: "4px 15px", borderRadius: 999, background: tnBg(d.exam2Grade), color: tnFg(d.exam2Grade), border: `1px solid ${tnBd(d.exam2Grade)}` }}>{d.exam2Grade}등급</span>
+                    </div>
+                    {(exam2CmtEdit || d.exam2Comment) && (
+                      <textarea value={exam2CmtEdit} onChange={e => setExam2CmtEdit(e.target.value)} style={{ ...RTA, fontSize: 14, lineHeight: 1.7, color: "#2A3244", resize: "vertical", minHeight: 46, marginTop: 9 }} />
+                    )}
+                  </div>
+                )}
+              </RSec>
+            )}
+            <RSec k="purple" n="trend" t="학습 성취도">
+              <div style={{ display: "grid", gridTemplateColumns: "190px 1fr", gap: 18, alignItems: "center", padding: "16px 20px 18px" }}>
+                <svg viewBox="0 0 200 200" width="190" style={{ display: "block" }}>
+                  <defs>
+                    <linearGradient id="wrRadar" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="160" y2="160">
+                      <stop offset="0" stopColor="#3D7BFF" stopOpacity="0.30" />
+                      <stop offset="1" stopColor="#9B5CFF" stopOpacity="0.30" />
+                    </linearGradient>
+                  </defs>
+                  {[60, 45, 30, 15].map(r => <polygon key={r} points={polyPoints(r)} fill={r === 60 ? "#F8FAFE" : "none"} stroke="#DFE5F1" strokeWidth="1" />)}
+                  {polyPoints(60).split(" ").map((p, i) => <line key={i} x1="100" y1="100" x2={p.split(",")[0]} y2={p.split(",")[1]} stroke="#E6EBF5" strokeWidth="1" />)}
+                  <polygon points={polyPoints(60 * avg)} fill="url(#wrRadar)" stroke="#7B61FF" strokeWidth="2.2" strokeLinejoin="round" />
+                  {polyPoints(60 * avg).split(" ").map((p, i) => <circle key={i} cx={p.split(",")[0]} cy={p.split(",")[1]} r="3.2" fill="#fff" stroke="#7B61FF" strokeWidth="2" />)}
+                  {[["종합", 100, 24], ["참여", 176, 84], ["성취", 148, 170], ["과제", 52, 170], ["태도", 24, 84]].map(([l, x, y]) => (
+                    <text key={l} x={x} y={y} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#4B5568">{l}</text>
+                  ))}
+                  <circle cx="100" cy="100" r="19" fill="#fff" stroke="#E4DBFF" strokeWidth="1.5" />
+                  <text x="100" y="106.5" textAnchor="middle" fontSize="18" fontWeight="800" fill="#5B3FD6">{overall}</text>
+                </svg>
+                <div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                    {[["학습태도", d.att], ["과제수행", d.hw]].map(([k, v]) => (
+                      <div key={k} style={{ borderRadius: 16, padding: "12px 14px 10px", textAlign: "center", background: tnBg(v), border: `1px solid ${tnBd(v)}` }}>
+                        <div style={{ fontSize: 12.5, color: "#4B5568", fontWeight: 700 }}>{k}</div>
+                        <div style={{ fontSize: 34, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.2, color: tnFg(v) }}>{v}</div>
+                      </div>
                     ))}
-                    <text x="100" y="110" textAnchor="middle" fontSize="14" fontWeight="900" fill={G} fontFamily="Malgun Gothic,sans-serif">{overall}</text>
-                  </svg>
-                  <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 8 }}>
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                      <div style={{ background: "#fff", border: "1px solid #d8e0ee", borderRadius: 6, padding: "8px 10px", textAlign: "center" }}>
-                        <div style={{ fontSize: 9, color: "#666", marginBottom: 3 }}>학습태도</div>
-                        <div style={{ fontSize: 26, fontWeight: 900, color: gcol(d.att), lineHeight: 1 }}>{d.att}</div>
+                  </div>
+                  <div style={{ marginTop: 10, fontSize: 14, lineHeight: 1.7, color: "#2A3244", backgroundImage: "linear-gradient(90deg, #EDF2FF 0%, #F3ECFF 100%)", border: "1px solid #E1E0FB", borderRadius: 14, padding: "12px 15px" }}>
+                    종합 평가 <b style={{ color: "#5B3FD6" }}>{overall}</b>, <b>{avg >= .85 ? "우수한" : avg >= .7 ? "양호한" : avg >= .55 ? "안정적인" : "성장 중인"}</b> {avg >= .85 ? "학습 성취를 보이고 있어 매우 인상적입니다." : avg >= .7 ? "수준으로 꾸준한 학습 습관이 잘 형성되어 있습니다." : avg >= .55 ? "단계로 점진적 향상이 기대됩니다." : "단계로 앞으로의 발전이 더욱 기대됩니다."}
+                  </div>
+                </div>
+              </div>
+            </RSec>
+            <RSec k="indigo" n="pen" t="TEACHER'S COMMENTS AND FEEDBACK" last={!(reportPhotos.length > 0 || paEdit)}>
+              <div style={{ padding: "20px 22px 16px" }}>
+                <textarea value={cmt} onChange={e => { if (e.target.value.length <= 500) setCmt(e.target.value); }} onBlur={() => { if (cmt && rpt) saveCmtHistory(rpt.name, rpt.month, cmt); }} style={{ ...RTA, fontSize: 15, lineHeight: 2, color: "#1F2740", resize: "none", minHeight: 310 }} />
+                <div data-no-capture="true" style={{ textAlign: "right", fontSize: 12, marginTop: 4, color: cmt.length < 400 ? "#E5352B" : cmt.length > 480 ? "#F26A00" : "#0FA958", fontWeight: 600 }}>
+                  {cmt.length < 400 ? `${cmt.length}/500자 (400자 이상 필요)` : `${cmt.length}/500자`}
+                </div>
+              </div>
+            </RSec>
+            {(reportPhotos.length > 0 || paEdit) && (
+              <RSec k="photo" n="photo" t="첨부 결과물 분석" hint="눌러서 고칠 수 있어요" last>
+                <div style={{ padding: "16px 18px" }}>
+                  {reportPhotos.length > 0 && <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(reportPhotos.length, 3)},1fr)`, gap: 10, marginBottom: 12 }}>
+                    {reportPhotos.map((p, i) => (
+                      <div key={i} style={{ position: "relative" }}>
+                        <img src={p.url} alt="" style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", borderRadius: 14, border: "1px solid #E1E6F2", display: "block" }} />
+                        <button
+                          data-no-capture="true"
+                          onClick={() => {
+                            if (window.confirm("이 사진을 리포트에서 제거할까요?\n(분석 내용은 그대로 유지됩니다)")) {
+                              setReportPhotos(ps => ps.filter((_, j) => j !== i));
+                            }
+                          }}
+                          title="사진 제거 (분석은 유지)"
+                          style={{ position: "absolute", top: 6, right: 6, background: "rgba(229,53,43,0.94)", border: "2px solid #fff", borderRadius: "50%", width: 26, height: 26, color: "#fff", fontSize: 13, fontWeight: 900, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1, padding: 0, boxShadow: "0 2px 6px rgba(0,0,0,0.3)" }}
+                        >✕</button>
                       </div>
-                      <div style={{ background: "#fff", border: "1px solid #d8e0ee", borderRadius: 6, padding: "8px 10px", textAlign: "center" }}>
-                        <div style={{ fontSize: 9, color: "#666", marginBottom: 3 }}>과제수행</div>
-                        <div style={{ fontSize: 26, fontWeight: 900, color: gcol(d.hw), lineHeight: 1 }}>{d.hw}</div>
-                      </div>
-                    </div>
-                    <div style={{ background: "#fff", border: `1px solid ${G}`, borderLeft: `3px solid ${G}`, borderRadius: 4, padding: "7px 10px", fontSize: 10.5, color: "#444", lineHeight: 1.55 }}>
-                      <span style={{ color: G, fontWeight: 700, marginRight: 4 }}>💬</span>
-                      종합 평가 <b style={{ color: N }}>{overall}</b>, <b style={{ color: N }}>{avg >= .85 ? "우수한" : avg >= .7 ? "양호한" : avg >= .55 ? "안정적인" : "성장 중인"}</b> {avg >= .85 ? "학습 성취를 보이고 있어 매우 인상적입니다." : avg >= .7 ? "수준으로 꾸준한 학습 습관이 잘 형성되어 있습니다." : avg >= .55 ? "단계로 점진적 향상이 기대됩니다." : "단계로 앞으로의 발전이 더욱 기대됩니다."}
-                    </div>
-                  </div>
+                    ))}
+                  </div>}
+                  <textarea value={paEdit} onChange={e => setPaEdit(e.target.value)} style={{ ...RTA, fontSize: 14, lineHeight: 1.75, color: "#2A3244", resize: "vertical", minHeight: 100, background: "#F8FAFE", border: "1px solid #E6ECF7", borderRadius: 14, padding: "13px 15px" }} />
                 </div>
-              </div>
-              <div style={{ background: `linear-gradient(135deg, ${WINE}, ${WINE}dd)`, padding: "7px 13px", borderRadius: "6px 6px 0 0" }}>
-                <span style={{ fontSize: 9, letterSpacing: 2, color: "#fff", fontWeight: 700 }}>✍️ TEACHER'S COMMENTS AND FEEDBACK</span>
-              </div>
-              <div style={{ border: "1px solid #ddd", borderTop: "none", padding: "12px 14px", marginBottom: 10, background: "#fffef8", borderRadius: "0 0 6px 6px" }}>
-                <textarea value={cmt} onChange={e => { if (e.target.value.length <= 500) setCmt(e.target.value); }} onBlur={() => { if (cmt && rpt) saveCmtHistory(rpt.name, rpt.month, cmt); }} style={{ width: "100%", fontSize: 12, lineHeight: 1.9, color: "#0d0d0d", fontFamily: "'Malgun Gothic',sans-serif", border: "none", outline: "none", resize: "none", background: "transparent", minHeight: 148, padding: 0, boxSizing: "border-box", fontWeight: 500 }} />
-                <div data-no-capture="true" style={{ textAlign: "right", fontSize: 10, marginTop: 3, color: cmt.length < 400 ? "#c00" : cmt.length > 480 ? "#e67e00" : "#2e7d32", fontWeight: 600 }}>
-                  {cmt.length < 400 ? `⚠️ ${cmt.length}/500자 (400자 이상 필요)` : `✓ ${cmt.length}/500자`}
-                </div>
-              </div>
-              {(reportPhotos.length > 0 || paEdit) && (
-                <div style={{ marginTop: 12, borderTop: `2px solid ${MUSTARD}`, paddingTop: 10 }}>
-                  <div style={{ background: `linear-gradient(135deg, ${MUSTARD}, ${MUSTARD}dd)`, padding: "7px 13px", borderRadius: "6px 6px 0 0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span style={{ color: "#fff", fontSize: 10, fontWeight: 700 }}>📸 첨부 결과물 분석</span>
-                    <span data-no-capture="true" style={{ color: "#888", fontSize: 9 }}>✏️ 클릭하여 수정 가능</span>
-                  </div>
-                  <div style={{ border: "1px solid #ddd", borderTop: "none", padding: 10, borderRadius: "0 0 6px 6px", background: "#fffef8" }}>
-                    {reportPhotos.length > 0 && <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(reportPhotos.length, 3)},1fr)`, gap: 5, marginBottom: 8 }}>
-                      {reportPhotos.map((p, i) => (
-                        <div key={i} style={{ position: "relative" }}>
-                          <img src={p.url} alt="" style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", borderRadius: 4, border: "1px solid #e0ddd5", display: "block" }} />
-                          <button
-                            data-no-capture="true"
-                            onClick={() => {
-                              if (window.confirm("이 사진을 리포트에서 제거할까요?\n(분석 내용은 그대로 유지됩니다)")) {
-                                setReportPhotos(ps => ps.filter((_, j) => j !== i));
-                              }
-                            }}
-                            title="사진 제거 (분석은 유지)"
-                            style={{ position: "absolute", top: 4, right: 4, background: "rgba(198,40,40,0.92)", border: "2px solid #fff", borderRadius: "50%", width: 24, height: 24, color: "#fff", fontSize: 13, fontWeight: 900, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1, padding: 0, boxShadow: "0 1px 4px rgba(0,0,0,0.3)" }}
-                          >✕</button>
-                        </div>
-                      ))}
-                    </div>}
-                    <textarea value={paEdit} onChange={e => setPaEdit(e.target.value)} style={{ width: "100%", fontSize: 11, lineHeight: 1.7, color: "#1a1a1a", fontFamily: "'Malgun Gothic',sans-serif", border: "none", outline: "none", resize: "vertical", background: "transparent", minHeight: 90, padding: 0, boxSizing: "border-box", borderTop: reportPhotos.length ? "1px solid #ece8e0" : "none", paddingTop: reportPhotos.length ? 7 : 0, fontWeight: 500 }} />
-                  </div>
-                </div>
-              )}
-              <div style={{ borderTop: "1px solid #ddd", paddingTop: 8, display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10 }}>
-                <img src={LOGO_SRC} width={75} style={{ objectFit: "contain", display: "block" }} />
-                <span style={{ fontSize: 8, color: "#ccc" }}>WHARTON ENGLISH SCHOOL — MONTHLY PROGRESS REPORT</span>
-              </div>
+              </RSec>
+            )}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: 18, padding: "0 4px" }}>
+              <img src={LOGO_SRC} width={74} style={{ objectFit: "contain", display: "block", borderRadius: 6 }} />
+              <span style={{ fontSize: 9.5, letterSpacing: "0.16em", fontWeight: 600, color: "#9AA3B8" }}>WHARTON ENGLISH SCHOOL — MONTHLY PROGRESS REPORT</span>
             </div>
           </div>
+          <div style={{ height: 6, backgroundImage: "linear-gradient(90deg, #3D7BFF 0%, #9B5CFF 100%)" }} />
         </div>
       </div>
     );
