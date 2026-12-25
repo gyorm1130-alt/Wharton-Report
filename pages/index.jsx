@@ -23,6 +23,52 @@ const today = new Date();
 // 상담 신청 랜딩 주소 (A안 CTA) — 신입상담 전용 랜딩페이지가 생기면 여기만 교체
 const CONSULT_URL = "https://whartonenglish.co.kr";
 
+// ── 학생 포트폴리오 연결 ──────────────────────────────────────
+// 포트폴리오와 같은 Supabase 주소·키를 넣으면 「포트폴리오에 올리기」 버튼이 동작합니다.
+const PF = {
+  url: "https://iitnpioaehtacksssxbv.supabase.co",    // 성적 아카이브와 같은 곳
+  anon: "sb_publishable_hDyNQkY6W5XHvN00gp02qw_psp3AbtE",   // Supabase publishable(anon) key
+};
+const PF_PW_KEY = "wharton_pf_pw";
+/* PF_HELPERS_BEGIN */
+async function pfRpc(fn, body) {
+  const h = { "Content-Type": "application/json" };
+  if (PF.anon) { h.apikey = PF.anon; h.Authorization = "Bearer " + PF.anon; }
+  const r = await fetch(PF.url + "/rest/v1/rpc/" + fn, { method: "POST", headers: h, body: JSON.stringify(body || {}) });
+  if (!r.ok) { const e = new Error("포트폴리오 연결 오류 (" + r.status + ")"); e.status = r.status; throw e; }
+  return r.json();
+}
+const pfPhotoUrl = (name) => PF.url + "/storage/v1/object/public/pf/" + name;
+// 리포트 사진을 포트폴리오 저장소에 올리고 주소를 돌려줌 (리포트 본문에는 주소만 남겨 용량을 줄임)
+async function pfUploadPhotos(pw, photos) {
+  if (!photos.length) return [];
+  const names = await pfRpc("pf_tickets", { pw, n: photos.length });
+  const out = [];
+  for (let i = 0; i < photos.length; i++) {
+    const blob = await (await fetch(photos[i].url)).blob();
+    const h = { "Content-Type": blob.type || "image/jpeg", "x-upsert": "false" };
+    if (PF.anon) { h.apikey = PF.anon; h.Authorization = "Bearer " + PF.anon; }
+    const r = await fetch(PF.url + "/storage/v1/object/pf/" + names[i], { method: "POST", headers: h, body: blob });
+    if (!r.ok) throw new Error("사진 올리기 실패 (" + r.status + ")");
+    out.push(pfPhotoUrl(names[i]));
+  }
+  return out;
+}
+// 리포트 한 건을 학생 포트폴리오에 올림. o = { pw, student, writer, month, grade, photos, buildHtml(사진목록) }
+async function pfSendReport(o) {
+  const urls = await pfUploadPhotos(o.pw, o.photos);
+  const html = o.buildHtml(o.photos.map((p, i) => ({ ...p, url: urls[i] })));
+  return pfRpc("pf_post_bulk", { pw: o.pw, writer: o.writer || "", items: [{
+    sid: o.student.id, kind: "report", title: o.month + " 월말 리포트",
+    extra: { month: o.month, grade: o.grade || "" }, html,
+  }] });
+}
+// 학부모 휴대폰에 새 글 알림 보내기 (알림을 켠 집에만 감. 실패해도 올리기에는 영향 없음)
+function pfNotify(pw, st) {
+  try { fetch("https://wharton-portfolio.netlify.app/.netlify/functions/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pw, sids: [st.id], names: { [st.id]: st.name }, label: "월말 리포트" }) }).catch(() => { }); } catch { }
+}
+/* PF_HELPERS_END */
+
 // ── 시간표의 반 (2027년 1월 시간표) — tt_presets.py가 넣음. 반 이름·요일·시작 시간·담임·과목만.
 const TT_LABEL = "2027년 1월 시간표";
 const TT_SEC_COLOR = { "초등": ["#2F6BEA", "#E8F0FF"], "중등": ["#8448EC", "#F1E9FF"], "고등": ["#0E9E8E", "#DDF7F3"] };
@@ -464,6 +510,7 @@ export default function App() {
   const [reportPhotos, setReportPhotos] = useState([]); // 리포트 화면에 표시할 사진 (분석은 유지하고 사진만 삭제 가능)
   const [exam1CmtEdit, setExam1CmtEdit] = useState(""); // 월간 모의고사 코멘트 편집
   const [exam2CmtEdit, setExam2CmtEdit] = useState(""); // 승반고사 코멘트 편집
+  const [pfBusy, setPfBusy] = useState(false); // 포트폴리오에 올리는 중
   const [progOverride, setProgOverride] = useState({}); // 학생별 진도 오버라이드 {인덱스: "수정된 진도내용"}
   const [editIdx, setEditIdx] = useState(-1); // 편집 중인 진도 인덱스 (-1이면 편집 없음)
   const [ttSec, setTtSec] = useState(null); // 반 고르기에서 펼쳐 둔 부(초등·중등·고등)
@@ -752,6 +799,46 @@ export default function App() {
     a.href = url; a.download = `와튼_${rpt.name}_${rpt.month}.html`;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 3000);
+  };
+
+  // 학생 포트폴리오에 올리기 (기존 저장·복사 기능은 그대로)
+  const doPortfolio = async () => {
+    if (!PF.url) { alert("포트폴리오 연결 전입니다. (PF 주소·키가 비어 있어요)"); return; }
+    let pw = "";
+    try { pw = localStorage.getItem(PF_PW_KEY) || ""; } catch { }
+    if (!pw) { pw = window.prompt("포트폴리오 선생님 비밀번호를 넣어 주세요. (이 컴퓨터에서 한 번만)") || ""; if (!pw) return; }
+    setPfBusy(true);
+    try {
+      let list;
+      try { list = await pfRpc("pf_find", { pw, q: rpt.name }); }
+      catch (e) {
+        if (e.status === 401 || e.status === 403) { try { localStorage.removeItem(PF_PW_KEY); } catch { } alert("비밀번호가 맞지 않아요. 버튼을 다시 눌러 주세요."); return; }
+        throw e;
+      }
+      try { localStorage.setItem(PF_PW_KEY, pw); } catch { }
+      if (!list.length) { alert(`명단에 「${rpt.name}」 학생이 없어요.\n성적 기록(포트폴리오) 명단의 이름과 똑같이 적었는지 확인해 주세요.`); return; }
+      let st = list[0];
+      if (list.length > 1) {
+        const pick = window.prompt("같은 이름의 학생이 여러 명이에요. 번호를 넣어 주세요.\n\n" + list.map((s, i) => `${i + 1}. ${s.name} · ${s.className || ""} · ${s.teacher || ""}`).join("\n"));
+        st = list[parseInt(pick, 10) - 1];
+        if (!st) return;
+      }
+      if (!window.confirm(`${st.name} (${st.className || ""}) 포트폴리오에 ${rpt.month} 월말 리포트를 올릴까요?\n학부모 화면에 바로 보입니다.`)) return;
+      const finalAnal = analEdit.length ? analEdit : (rpt.anal || []);
+      const full = { ...rpt, cmt, pa: paEdit, anal: finalAnal, exam1Comment: exam1CmtEdit, exam2Comment: exam2CmtEdit };
+      let grade = "";
+      try { grade = calcOverall({ ...full, photos: reportPhotos }).grade || ""; } catch { }
+      const r = await pfSendReport({
+        pw, student: st, writer: rpt.tchr, month: rpt.month, grade,
+        photos: reportPhotos.slice(0, 3),
+        buildHtml: (ph) => makeHTML({ ...full, photos: ph }),
+      });
+      if (!r || !r.ok) throw new Error("올리지 못했어요");
+      pfNotify(pw, st);
+      alert(`${st.name} 포트폴리오에 올렸어요.`);
+    } catch (e) {
+      alert("포트폴리오에 올리지 못했어요.\n" + (e && e.message ? e.message : ""));
+    } finally { setPfBusy(false); }
   };
 
   const doShare = async () => {
@@ -1210,6 +1297,7 @@ export default function App() {
           <button onClick={() => doJpg("png", 3)} style={{ padding: "9px 15px", background: "linear-gradient(145deg, #A873FF, #8448F0)", boxShadow: "0 2px 0 #6B36CF, 0 8px 16px rgba(155,92,255,0.30), inset 0 1px 1px rgba(255,255,255,0.35)", border: "none", borderRadius: 11, fontSize: 13.5, color: "#fff", fontWeight: 700, cursor: "pointer" }}><IcoI n="photo" c="#fff" />PNG 다운로드 (선명함)</button>
           <button onClick={() => doJpg("jpeg", 3)} style={{ padding: "9px 15px", background: "linear-gradient(145deg, #22C7B5, #0FA394)", boxShadow: "0 2px 0 #0B8377, 0 8px 16px rgba(20,184,166,0.30), inset 0 1px 1px rgba(255,255,255,0.35)", border: "none", borderRadius: 11, fontSize: 13.5, color: "#fff", fontWeight: 700, cursor: "pointer" }}><IcoI n="camera" c="#fff" />JPG 다운로드</button>
           <button onClick={doShare} style={{ padding: "9px 15px", background: "linear-gradient(145deg, #F56BA8, #E24389)", boxShadow: "0 2px 0 #C03272, 0 8px 16px rgba(240,85,154,0.30), inset 0 1px 1px rgba(255,255,255,0.35)", border: "none", borderRadius: 11, fontSize: 13.5, color: "#fff", fontWeight: 700, cursor: "pointer" }}><IcoI n="copy" c="#fff" />텍스트 복사</button>
+          <button onClick={doPortfolio} disabled={pfBusy} style={{ padding: "9px 15px", background: pfBusy ? "#9AA3B5" : "linear-gradient(145deg, #34446B, #1B2742)", boxShadow: pfBusy ? "none" : "0 2px 0 #111A30, 0 8px 16px rgba(27,39,66,0.30), inset 0 1px 1px rgba(255,255,255,0.25)", border: "none", borderRadius: 11, fontSize: 13.5, color: "#fff", fontWeight: 700, cursor: pfBusy ? "not-allowed" : "pointer" }}><IcoI n="upload" c="#fff" />{pfBusy ? "올리는 중…" : "포트폴리오에 올리기"}</button>
           <button onClick={() => { if (window.confirm("같은 입력으로 AI 분석을 다시 실행할까요?\n(현재 리포트에서 직접 수정한 내용은 사라집니다)")) doGen(); }} style={{ padding: "9px 15px", background: "#fff", border: "1.5px solid #D5DCEA", borderRadius: 11, fontSize: 13.5, color: "#3A4660", boxShadow: "inset 0 1px 0 #fff, 0 2px 0 #D5DCEA, 0 5px 10px rgba(40,60,120,0.10)", fontWeight: 700, cursor: "pointer" }}><IcoI n="refresh" c="#3A4660" />AI 다시 생성</button>
         </div>
         <div style={{ maxWidth: 720, margin: "0 auto 10px", padding: "0 8px" }}>
